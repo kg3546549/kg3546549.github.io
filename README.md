@@ -22,6 +22,8 @@ Node.js 24에서 `npm ci`로 의존성을 설치합니다. 개발 서버와 빌�
 
 ## Vercel 공개판
 
+- [GitHub 저장소](https://github.com/kg3546549/kg3546549.github.io)의 `master`에 푸시하면 기존 Vercel 프로젝트가 자동으로 운영 빌드를 시작합니다. `vercel.json`에서 Node.js 의존성 설치, 단위 테스트, 공개 빌드와 출력 폴더를 지정합니다. 검사가 실패하면 기존 운영 배포가 유지됩니다.
+- 운영 배포는 [배포 기록](https://vercel.com/kg3546549s-projects/geon-kim-portfolio/deployments)에서 커밋을 대조하고 대표 도메인의 `/`와 `/card/`를 열어 확인합니다. GitHub Pages 워크플로는 별도로 같은 공개 빌드를 사용합니다.
 - Vercel 프로젝트 `geon-kim-portfolio`의 [대표 주소](https://kg-portfolio.fightinmidnight.com/)는 `kg-portfolio.fightinmidnight.com`입니다. [기존 주소](https://portfolio.fightinmidnight.com/)와 [Vercel 기본 주소](https://geon-kim-portfolio.vercel.app/)도 같은 프로젝트에 연결돼 있습니다.
 - `npm run build:public`으로 공개용 `dist-public` 폴더만 만듭니다. 공개판은 클래식 블루 웹 포트폴리오를 루트에서 열고 전화번호, 지원서 문구, 편집기, 사진 원본 폴더를 일괄 배포하지 않습니다. Vercel에는 이 폴더의 정적 결과물만 배포합니다.
 - `npm run preview -- --mode published --port 35481`로 공개판을 확인할 수 있습니다. 일반 빌드인 `npm run build`와 `dist`는 로컬 이력서 편집용입니다.
