@@ -8,6 +8,13 @@
 4. 공개할 내용만 있는지 확인하고 **GitHub에 게시 → 게시하기**를 누릅니다. 처음에는 본인 GitHub 계정으로 로그인할 수 있습니다. 저장소와 운영 도메인에 쓰이는 파일은 `src/data/content.json` 한 개입니다.
 5. [Vercel 배포 기록](https://vercel.com/kg3546549s-projects/geon-kim-portfolio/deployments)이 Ready가 되면 [포트폴리오](https://kg-portfolio.fightinmidnight.com/)와 [명함](https://kg-portfolio.fightinmidnight.com/card/)을 확인합니다. 검사가 실패하면 직전 운영 사이트가 유지됩니다.
 
+### 게시 후 변경 내용이 안 보일 때
+
+1. [GitHub의 master 기록](https://github.com/kg3546549/kg3546549.github.io/commits/master/)에서 가장 최근의 `Update portfolio content from the local editor` 커밋을 찾습니다. 커밋이 없으면 이 PC에만 저장된 상태입니다.
+2. [Vercel 배포 목록](https://vercel.com/kg3546549s-projects/geon-kim-portfolio/deployments)에서 같은 커밋 번호와 **Production** 표시를 확인합니다. 빌드 중에는 이전 화면이 계속 보입니다.
+3. 새 커밋이 목록에 없다면 Deployments 제목 오른쪽의 **… → [Create Deployment](https://vercel.com/changelog/manually-create-deployments-by-commit-or-branch-in-the-dashboard)**에서 GitHub의 해당 커밋이나 최신 `master`를 선택합니다. 예전 배포에서 **Redeploy**를 누르면 예전 원본으로 다시 빌드됩니다.
+4. **Error**이면 빌드 로그를 확인합니다. 명함의 직함이나 연락처가 길어 줄바꿈되면 문구를 줄인 후 다시 저장하고 게시합니다. **Ready**이면 운영 주소를 열고 Ctrl+F5로 새로고침합니다.
+
 ### 잘못 고쳤을 때
 
 - 저장하기 전에는 **이 항목 되돌리기**로 현재 항목만 취소합니다. 저장한 뒤에는 **이전 저장본 불러오기**로 직전 파일 전체를 초안으로 불러와 확인 후 다시 저장합니다.
