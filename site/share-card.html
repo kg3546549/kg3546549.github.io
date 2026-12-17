@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<link rel="stylesheet" href="../node_modules/@fontsource-variable/noto-sans-kr/index.css">
+<style>
+* { margin:0; box-sizing:border-box }
+body { width:1200px; height:630px; background:#fff; font-family:'Noto Sans KR Variable',sans-serif; color:#111e35; position:relative; overflow:hidden }
+header { display:flex; align-items:center; gap:21px; font-weight:740; font-size:36px; letter-spacing:-1.8px; padding:64px 0 0 72px }
+header span { font-size:24px; font-weight:530; color:#56677e; letter-spacing:-.55px; margin-left:-6px; padding-top:6px }
+h1 { margin:75px 0 0 67px; font-size:83px; line-height:1.16; font-weight:820; letter-spacing:-2px }
+h1 strong { font-weight:820; color:#013b90 }
+h1 i {color:#f8302a}
+footer {position:absolute; bottom:66px; left:72px; display:flex; align-items:center; gap:16px; font-size:23px; font-weight:600; letter-spacing:-.5px; color:#37475d}
+footer b {background:#006ec8; width:5px; height:5px; border-radius:50%}
+.board {position:absolute; top:0; right:0}
+</style>
+<header><img width="57" height="57" src="../public/brand/icon.svg" alt="">김건 <span>Geon Kim</span></header>
+<h1>Computer<br><strong>Engineer</strong></h1>
+<footer>임베디드<b></b>웹·앱<b></b>로보틱스</footer>
+<svg class="board" width="487" height="630" viewBox="0 0 487 630" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#91bff3" opacity=".46"/></pattern>
+    <path id="plate" d="M-188 -6 -13 -105Q0 -112 13 -105L188 -6Q200 0 188 7L13 106Q0 113 -13 106L-188 7Q-200 0 -188 -6Z"/>
+    <g id="board">
+      <path d="M-194 0V13Q-194 17 -188 20L-13 119Q0 126 13 119L188 20Q194 17 194 13V0" fill="#013b90"/>
+      <use href="#plate" fill="#013b90"/>
+      <g transform="matrix(.866 .5 -.866 .5 0 0)" stroke-width="2.3" stroke-linejoin="round">
+        <rect x="-96" y="-96" width="192" height="192" rx="8" stroke-dasharray="1 6" />
+        <circle cx="-85" cy="-85" r="5"/><circle cx="85" cy="85" r="5"/><circle cx="85" cy="-85" r="5"/><circle cx="-85" cy="85" r="5"/>
+        <g id="traces">
+          <path d="M-34 -38V-54H-69V-73 M-19 -38V-66L-36 -83H-52 M-4 -38V-82 M11 -38V-60L30 -79H47 M26 -38V-52L38 -64H69"/>
+          <circle cx="-69" cy="-77" r="4"/><circle cx="-56" cy="-83" r="4"/><circle cx="-4" cy="-86" r="4"/>
+          <circle cx="51" cy="-79" r="4"/><circle cx="73" cy="-64" r="4"/>
+        </g>
+        <use href="#traces" transform="rotate(90)"/><use href="#traces" transform="rotate(180)"/><use href="#traces" transform="rotate(270)"/>
+        <rect x="-39" y="-39" width="78" height="78" rx="3" fill="#006ec8"/>
+        <rect x="-30" y="-30" width="60" height="60" rx="2"/>
+        <circle cx="-19" cy="-19" r="3" fill="#fff"/>
+      </g>
+    </g>
+  </defs>
+  <rect width="487" height="630" fill="#013b90"/><rect width="487" height="630" fill="url(#grid)"/>
+  <g fill="none" stroke-width="2.4" stroke="#b1ddff" stroke-linejoin="round" transform="translate(244 312)">
+    <path d="M-194 -210V160 M194 -160V210 M0 -282V282 M-246 -141 246 141M-246 141 246 -141" stroke-dasharray="5 7" opacity=".6" stroke-width="1.5"/>
+    <use href="#board" y="114" opacity=".86"/><use href="#board" y="0"/><use href="#board" y="-114" stroke="#fff"/>
+    <circle cx="-194" cy="114" r="7.5" fill="#f8302a" stroke="none"/><circle cx="194" cy="-114" r="7.5" fill="#f8302a" stroke="none"/>
+  </g>
+</svg>
+</html>

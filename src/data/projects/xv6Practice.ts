@@ -2,7 +2,7 @@ import { Project } from '../../types/portfolio';
 
 export const xv6Practice: Project = {
   title: "xv6 OS 분석 및 커널 개발",
-  description: "MIT의 교육용 Unix OS인 xv6를 분석하고, System Call 추가 및 커스텀 스케줄러를 직접 구현한 OS 실습 프로젝트",
+  description: "xv6에서 사용자 프로그램의 시스템 호출이 커널로 전달되는 과정을 추적하고, 프로세스 선택 규칙을 바꿔 실행 시간을 비교했습니다.",
   techStack: [
     "C",
     "x86 Assembly",
@@ -51,11 +51,9 @@ QEMU 환경에서 xv6를 빌드·구동하며 **System Call 추가**, **커스�
 - SSU Scheduler 구현을 통해 **프로세스 그룹화 기반 스케줄링 정책과 성능 트레이드오프**를 실험
 - xv6 부팅, 타이머 인터럽트, fork/exec, shell 실행까지 따라가며 **OS 내부 제어 흐름 전체**를 학습`,
   highlights: [
-    "xv6 커널에 getppid System Call 직접 추가 구현",
-    "System Call 호출 흐름 전체 분석 (유저 → 어셈블리 → 커널)",
-    "PID 홀짝 기반 커스텀 스케줄러 구현",
-    "Wait / Turnaround / Response Time 성능 지표 직접 측정 및 비교",
-    "xv6 부팅 ~ Shell 실행까지 전체 초기화 흐름 분석",
+    "부모 프로세스 ID를 조회하는 getppid 시스템 호출 추가",
+    "프로세스 ID의 홀짝에 따라 실행 그룹을 나누는 스케줄러 구현",
+    "정책별 대기 시간, 반환 시간, 첫 응답 시간을 측정해 비교",
   ],
   type: "toy"
 };

@@ -1,0 +1,70 @@
+<div id="geon-icon-study-v2" lang="ko">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    #geon-icon-study-v2 { container-type:inline-size }
+    #geon-icon-study-v2 .collection {
+      --dk:#013b90; --sk:#006ec8; --sheet:#fff; --edge:#d2e5ff; --tint:#edf5ff;
+      color-scheme:light; color:#111e35; background:var(--sheet); font:500 14px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;
+      letter-spacing:-.024em; padding:0 2px 4px; word-break:keep-all; --tile:7;
+    }
+    #geon-icon-study-v2 .collection * { box-sizing:border-box }
+    #geon-icon-study-v2 .collection button { font:inherit; color:inherit; letter-spacing:inherit; background:none; border:0; margin:0; cursor:var(--study-cursor,auto) }
+    #geon-icon-study-v2 .collection h2, #geon-icon-study-v2 .collection p {margin:0}
+    #geon-icon-study-v2 .case-display { display:grid; grid-template-columns:30% minmax(0,1fr); align-items:center; gap:4%; padding:12px 3% 15px 1.5%; min-height:246px }
+    #geon-icon-study-v2 .big { width:min(100%,254px); aspect-ratio:5/4; place-self:center; --weight:1.42;}
+    #geon-icon-study-v2 .case-display h2 { color:#111e35; font-size:clamp(18px,2.65cqw,26px); font-weight:760; letter-spacing:-.038em; line-height:1.37; margin:7px 0 9px }
+    #geon-icon-study-v2 .source-label { font-size:12px; color:#516580; margin-top:7px; line-height:1.45; }
+    #geon-icon-study-v2 .clue { color:#435670; font-size:15px; line-height:1.6 }
+    #geon-icon-study-v2 .gallery { display:grid; grid-template-columns:repeat(var(--tile),minmax(0,1fr)); border-top:1.5px solid #163967; }
+    #geon-icon-study-v2 button.sample { min-width:0; position:relative; padding:12px 4px 14px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; color:#34465f; border-bottom:1px solid #dae4ef; border-radius:0; font-size:clamp(11px,1.36cqw,14px);line-height:1.42; font-weight:530; }
+    #geon-icon-study-v2 .sample:hover { background:#f6f9ff }
+    #geon-icon-study-v2 .sample[aria-pressed=true] { color:var(--dk); background:#edf5ff; font-weight:730; text-decoration:underline; text-underline-offset:4px;}
+    #geon-icon-study-v2 .sample .thumb { display:block; width:96%; max-width:147px; aspect-ratio:5/4; pointer-events:none; margin:auto; }
+    #geon-icon-study-v2 .sample .caption { display:block; text-align:center; min-height:1.45em }
+    #geon-icon-study-v2 button.playcase { display:inline-flex; gap:7px; align-items:center; padding:6px 0; border-bottom:1px solid var(--dk); border-radius:0; margin-top:12px;color:var(--dk);font-size:13px; font-weight:680 }
+    #geon-icon-study-v2 .playcase[hidden] { display:none }
+    #geon-icon-study-v2 button.playcase:hover { color:var(--sk) }
+    #geon-icon-study-v2 .playcase svg { width:15px; height:15px }
+
+    @container (max-width:815px) {
+      #geon-icon-study-v2 .collection {--tile:5}
+      #geon-icon-study-v2 .case-display { min-height:218px; grid-template-columns:31% 1fr;padding:12px 2% }
+      #geon-icon-study-v2 button.sample { font-size:13px; padding:9px 3px 12px }
+      #geon-icon-study-v2 .sample .thumb { max-width:129px }
+    }
+    @container (max-width:585px) {
+      #geon-icon-study-v2 .collection {--tile:4}
+      #geon-icon-study-v2 .case-display {min-height:214px; grid-template-columns:32% 1fr; gap:3%}
+      #geon-icon-study-v2 .case-display h2 {font-size:17px}
+      #geon-icon-study-v2 .clue {font-size:13px}
+      #geon-icon-study-v2 button.sample {font-size:12px}
+      #geon-icon-study-v2 button.playcase {margin-top:5px;min-height:44px}
+    }
+    @container (max-width:425px) {
+      #geon-icon-study-v2 .collection {--tile:3}
+      #geon-icon-study-v2 .case-display { min-height:220px; padding:9px 0; gap:2%;grid-template-columns:34% 1fr }
+      #geon-icon-study-v2 .case-display h2 { font-size:16px;line-height:1.45;margin-block:5px }
+      #geon-icon-study-v2 .clue { font-size:12px;line-height:1.52 }
+      #geon-icon-study-v2 button.sample { font-size:11.5px; padding:9px 2px 11px }
+      #geon-icon-study-v2 .sample .thumb {width:100%;}
+    }
+    @media (pointer:coarse) { #geon-icon-study-v2 button.playcase {min-height:44px} }
+    @container (max-width:425px) { #geon-icon-study-v2 .case-display .big { --weight:1.75 } }
+    /* DRAWING_STYLES */
+  </style>
+  <div class="viz-dotted-background">
+      <div class="collection" aria-label="전용 도해">
+        <div class="case-display">
+          <div class="big"></div>
+          <div>
+            <div aria-live="polite"><h2></h2><p class="clue"></p><p class="source-label"></p></div>
+            <button type="button" class="playcase cursor-interaction"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6A7 7 0 1 1 3.5 13M4 1v5h5"/></svg>동작 보기</button>
+          </div>
+        </div>
+        <div class="gallery" aria-label="프로젝트별 전용 아이콘"></div>
+      </div>
+  </div>
+</div>
+<script>
+/* STUDIO_SCRIPT */
+</script>

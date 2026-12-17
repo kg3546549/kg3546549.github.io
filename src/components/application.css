@@ -1,0 +1,60 @@
+.export-fields, .export-projects { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.15rem; }
+.export-projects { gap: .8rem; }
+.export-footer, .export-presets { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.export-presets strong { margin-right: auto; }
+.export-footer { justify-content: space-between; border-top: 1px solid var(--line); padding: 1rem clamp(1rem, 3vw, 2.25rem); }
+.export-footer > span { font-size: .8125rem; color: var(--muted); }
+.export-footer button:enabled, .export-footer button:enabled * { color: #181e0b; }
+.application-paper { display: none; }
+
+@page { size: A4 portrait; margin: 16mm 17mm; }
+@media print {
+  html:has(.application-paper), body:has(.application-paper) {
+    background: white !important;
+    color-scheme: light;
+    height: auto !important;
+    overflow: visible !important;
+    position: static !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  body:has(.application-paper) > :not(.application-paper), dialog::backdrop { display: none !important; }
+  .application-paper {
+    display: block;
+    font: 10pt/1.65 "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    letter-spacing: -.015em;
+    color: #192a3b;
+    overflow-wrap: anywhere;
+    word-break: keep-all;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .application-paper :is(h1, h2, p, ul, address) { margin: 0; font: inherit; color: inherit; }
+  .application-paper section + section { break-before: page; }
+  .application-paper :is(header, article, .paper-block) { break-inside: avoid; }
+  .application-paper header { border-top: 1.1mm solid #006ec8; border-bottom: .3mm solid #afc3da; padding: 3mm 0 4mm; break-after: avoid; }
+  .application-paper :is(.paper-label, .paper-meta, .paper-name) { display: flex; align-items: center; justify-content: space-between; gap: 4mm; }
+  .paper-label, .paper-meta { color: #0061b4; font-size: 9.5pt; font-weight: 700; }
+  .paper-label span:first-child { flex-shrink: 0; }
+  .paper-label span:last-child { text-align: right; }
+  .paper-name { margin: 4mm 0 1mm; }
+  .application-paper h1 { font-size: 23pt; line-height: 1.25; color: #013b90; font-weight: 750; }
+  .application-paper small { margin-left: 2mm; font-size: 11pt; font-weight: 500; color: #334f70; }
+  .application-paper address { color: #324c66; font-size: 9pt; text-align: right; }
+  .application-paper a { color: #0059a7; text-decoration: underline; font-size: 9pt; }
+  .application-paper .paper-letter { white-space: pre-wrap; margin: 7mm 0; font-size: 10.5pt; line-height: 1.8; orphans: 3; widows: 3; }
+  .application-paper h2 { font-size: 14pt; font-weight: 700; color: #013b90; line-height: 1.35; margin: 1.5mm 0 4mm; }
+  .paper-block { margin-top: 7mm; border-top: .3mm solid #afc3da; padding-top: 3mm; }
+  .paper-job { display: grid; grid-template-columns: 39mm 1fr; margin-top: 3mm; gap: 2mm; }
+  .paper-job span { font-size: 9.5pt; color: #40586d; }
+  .application-paper ul { padding-left: 5mm; list-style-type: disc; }
+  .application-paper li { display: list-item; margin-top: .7mm; }
+  .application-paper li::marker { color: #006ec8; }
+  .application-paper article { padding: 7mm 0 6mm; }
+  .application-paper article + article { border-top: .4mm solid #afc3da; }
+  .paper-summary { display: flex; gap: 5mm; align-items: center; margin-bottom: 4mm; }
+  .paper-summary img { width: 52mm; height: 32mm; object-fit: contain; flex-shrink: 0; }
+  .paper-reader-photos { display: flex; gap: 2mm; }
+  .paper-reader-photos img { width: 16mm; height: 14mm; }
+  .application-paper .paper-tech { margin: 2mm 0 0; color: #0059a7; font-size: 9pt; font-weight: 600; }
+}

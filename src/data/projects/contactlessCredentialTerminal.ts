@@ -1,51 +1,33 @@
-import { Project } from '../../types/portfolio';
+import type { ReaderProduct } from '../../types/portfolio';
 
-export const contactlessCredentialTerminal: Project = {
-  title: '비접촉 카드·모바일카드 인증 단말 개발',
-  type: 'project',
-  description:
-    'ISO14443A/B 실물카드와 NFC/BLE 모바일카드를 지원하는 카드리더를 개발하고, Tmoney/Ezl 기반 출입 인증 흐름을 단말에 적용했습니다.',
-  techStack: [
-    'C',
-    'STM32',
-    'ISO14443A/B',
-    'NFC',
-    'BLE',
-    'ISO7816',
-    'SAM',
-    'SPI',
-  ],
-  duration: '2022.01 - 현재',
-  image: '/images/WorkProject/contactless-mobile-card-terminal/s1-access-control.jpg',
-  content: `### 개요
-출입 단말에서 **실물 비접촉 카드와 모바일카드(NFC/BLE)** 를 함께 처리할 수 있도록 카드리더 펌웨어와 인증 사양을 개발했습니다.
-
-**Tmoney, Ezl 실물카드/모바일카드**, 고객사 전용 모바일카드, Apple Pay 계열 Applet 적용 경험을 바탕으로 **카드 인식, Applet 처리, 단말 인증 흐름** 을 구현했습니다.
-
-## 내가 맡은 역할
-- ISO14443A/B 카드 및 NFC/BLE 모바일카드 리딩 카드리더 개발
-- 모바일카드 인증 사양 설계 및 고객 환경별 커스터마이징
-- ISO7816 SAM 기반 인증 처리 및 암복호화 로직 구현
-- Ezl/Tmoney 실물카드 및 모바일카드 출입 시스템 적용 개발
-- 카드 인식 실패, 재시도, 예외 응답에 대한 현장 안정화 대응
-
-## 기술 포인트
-- **ISO14443A/B** 비접촉 카드 처리
-- **NFC/BLE 모바일카드** 인증 흐름 설계
-- **ISO7816 SAM** 연동 및 보안 처리
-- **SPI 기반 RFID/NFC Chip 제어** 경험
-- 교통카드/모바일카드/사원증 환경별 **Applet 대응**
-
-## 토스플레이스와의 접점
-- 비접촉 카드/NFC 단말 개발 경험
-- 카드 인증 흐름과 보안 모듈 연동 경험
-- 교통카드 계열(Tmoney/Ezl) 적용 경험
-- 고객/운영 환경별 인증 정책 커스터마이징 경험`,
-  highlights: [
-    'ISO14443A/B 실물카드와 NFC/BLE 모바일카드를 함께 지원하는 카드리더 개발',
-    'ISO7816 SAM 기반 인증 처리 및 암복호화 로직 구현',
-    'Tmoney/Ezl 실물카드·모바일카드 출입 단말 적용 경험',
-    '고객 환경별 모바일카드 인증 사양 설계 및 커스터마이징',
-    '카드 인식 실패, 재시도, 예외 응답 중심의 현장 안정화 대응',
+export const cardReader: ReaderProduct = {
+  id: 'project-03',
+  title: '카드리더 개발',
+  photo: {
+    src: '/images/WorkProject/contactless-mobile-card-terminal/s1-card-reader.jpeg',
+    alt: '에스원 고급형 카드리더 제품군',
+    model: '고급형 CDR-10010',
+    manual: 'https://www.s1.co.kr/customer/manual/554',
+  },
+  summary: 'RF카드·모바일카드 인증과 무인단말 연동, 현장 카드리더 약 2만 대의 펌웨어 업데이트 지원',
+  work: [
+    {
+      label: 'RF카드와 모바일카드 인증',
+      text: 'STM32에서 SPI로 RFID·NFC 칩을 제어해 ISO 14443 A/B 규격의 RF카드를 읽었습니다. 같은 단말에서 NFC·BLE 모바일카드도 인증할 수 있도록 Tmoney·Ezl과 고객사별 카드 사양에 맞춰 인증 절차를 구현했습니다.',
+    },
+    {
+      label: '보안 모듈 연동',
+      text: 'ISO 7816으로 보안 모듈(SAM)과 인증 데이터를 주고받고 암복호화 처리를 구현했습니다. 카드를 읽지 못한 경우와 인증 중 비정상 응답을 받은 경우를 구분해 재시도 조건을 정했습니다.',
+    },
+    {
+      id: 'project-04',
+      label: '무인단말 연동',
+      text: '복합기·키오스크·POS와 카드리더 사이의 USB 시리얼 통신 규격을 설계했습니다. 단말 상태를 주기적으로 조회하고, 응답이 늦거나 누락될 때의 대기 시간과 재전송 규칙을 정했습니다. PC에서 응답을 분석할 수 있도록 Electron 연동 앱도 개발했습니다.',
+    },
+    {
+      id: 'firmware',
+      label: '원격 펌웨어 업데이트',
+      text: '기존 외주 프로그램은 현장에서 문제가 생겨도 직접 수정하기 어려웠습니다. C#과 WPF로 원격 업데이트 도구를 새로 개발해 현장 카드리더 약 2만 대의 펌웨어 업그레이드를 지원했습니다.',
+    },
   ],
 };

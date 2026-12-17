@@ -1,0 +1,44 @@
+/* Only applied to the detached copy of the visible page. */
+.capture-card, .capture-card .card-frame { width: 900px; box-shadow: none; }
+.capture-portfolio .portfolio-web { display: block; width: 780px; min-height: 0; background: white; }
+.capture-portfolio .portfolio-web *, .capture-card * { animation: none !important; transition: none !important; }
+.capture-portfolio :is(.hero-line, .intro-text, .career-row, .web-story, .publications, .project-row) {
+  opacity: 1 !important; transform: none !important; visibility: visible !important;
+}
+.capture-portfolio .web-main { padding: 0; width: 100%; }
+.capture-portfolio .profile-panel {
+  position: static; display: flex; flex-direction: row; width: 100%; min-height: 0; height: auto;
+  padding: 16px 23px; justify-content: space-between; align-items: center; gap: 18px;
+}
+.capture-portfolio .profile-panel .person { display: flex; align-items: center; gap: 16px; }
+.capture-portfolio .profile-panel .person img { width: 58px; height: 58px; margin: 0; }
+.capture-portfolio .profile-panel .person strong { font-size: 24px; }
+.capture-portfolio .profile-contacts { margin: 0; border: 0; padding: 0; gap: 4px; }
+.capture-portfolio .profile-contacts a { font-size: 14px; }
+.capture-portfolio .feature { padding: 26px 0; }
+.capture-portfolio .feature-copy h1 { font-size: 36px; }
+.capture-portfolio .feature-copy .intro-lead { margin-top: 14px; font-size: 17px; }
+.capture-portfolio .intro-domains { margin-top: 16px; }
+.capture-portfolio .intro-domains .intro-text { font-size: 15px; padding: 10px 0; }
+.capture-portfolio .web-section + .web-section { margin-top: 32px; }
+.capture-portfolio .section-line { padding-bottom: 10px; }
+.capture-portfolio .section-line h2 { font-size: 26px; }
+.capture-portfolio .career-row { padding: 16px 4px; gap: 3%; grid-template-columns: 23% minmax(0, 1fr); }
+.capture-portfolio .career-row h3 { font-size: 19px; }
+.capture-portfolio .portfolio-web :is(#awards,#education,#languages,#activities) .career-row { padding-block: 9px; }
+.capture-portfolio .portfolio-web :is(#awards,#languages,#activities) { margin-top: 20px; }
+.capture-portfolio .responsibilities summary { list-style: none; display: block; }
+.capture-portfolio .career-row .record-list { margin-top: 6px; }
+.capture-portfolio .record-list li { font-size: 15px; margin: 4px 0; }
+.capture-portfolio .project-row { padding-block: 12px; min-height: 0; grid-template-columns: 26px 77px 1fr; gap: 17px; }
+.capture-portfolio .project-row .work-drawing { width: 75px; }
+.capture-portfolio .web-story { padding: 20px 0 26px; grid-template-columns: 22% 1fr; gap: 5%; }
+.capture-portfolio .web-story .case-note { margin-top: 18px; }
+.capture-portfolio .web-story p, .capture-portfolio .reader-task p { font-size: 15px; line-height: 1.65; }
+.capture-portfolio .reader-details .reader-product { padding-block: 18px; }
+.capture-portfolio .reader-task + .reader-task { margin-top: 14px; }
+.capture-portfolio .story-content figure img { max-height: 320px; object-fit: contain; }
+.capture-portfolio .paper-stack { display: none; }
+.capture-portfolio .publications { display: block; padding: 12px 0; }
+.capture-portfolio .project-video { margin-top: 14px; }
+.capture-portfolio .project-video figcaption { display: flex; gap: 16px; }

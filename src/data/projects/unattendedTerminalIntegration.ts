@@ -17,6 +17,7 @@ export const unattendedTerminalIntegration: Project = {
   ],
   duration: '2022.01 - 현재',
   image: '/images/WorkProject/unattended-terminal-protocol/kiosk.png',
+  printImage: '/images/WorkProject/unattended-terminal-protocol/kiosk-print.jpg',
   content: `### 개요
 복합기, 키오스크, POS 같은 **무인단말 환경** 에서 카드리더를 안정적으로 연동하기 위해 인증 프로세스와 통신 프로토콜을 설계했습니다.
 
@@ -35,14 +36,10 @@ export const unattendedTerminalIntegration: Project = {
 - 단말-상위시스템-주변장치 간 인터페이스 설계
 - 운영 환경에서 발생하는 통신 지연, 노이즈, 비정상 응답 대응
 
-## 토스플레이스와의 접점
-- POS/KIOSK 계열 디바이스 연동 경험
-- 단말 통신 전문 설계 및 데이터 처리 경험
-- 하드웨어와 PC 애플리케이션을 함께 다루는 디바이스 통합 경험`,
+`,
   highlights: [
-    '복합기·키오스크·POS 환경의 USB/Serial 인증 연동 플랫폼 개발',
-    'RS232/RS485/RS422/Ethernet 기반 단말 통신 프로토콜 설계',
-    'Polling, 재전송, 타임아웃, 예외 처리 중심의 통신 안정화 경험',
-    'Electron.js 기반 연동 소프트웨어와 통신변환기 모듈까지 통합 개발',
+    'USB 시리얼로 카드리더와 키오스크·POS가 인증 요청과 결과를 주고받는 규격 설계',
+    '주기적으로 단말 상태를 조회하고 응답 지연과 누락을 구분해 재전송 조건 구현',
+    'Electron 기반 연동 프로그램에서 통신 변환기를 통해 리더기 응답을 수신하고 해석',
   ],
 };

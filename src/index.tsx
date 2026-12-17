@@ -1,22 +1,22 @@
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import { ChakraProvider } from '@chakra-ui/react';
-import theme from './theme';
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { InternationalizationProvider } from '@astryxdesign/core/i18n';
+import koreanMessages from '@astryxdesign/core/locales/ko-KR.generated.js';
+import { Theme } from '@astryxdesign/core/theme';
+import { neutralTheme } from '@astryxdesign/theme-neutral/built';
+import '@astryxdesign/core/reset.css';
+import '@astryxdesign/core/astryx.css';
+import '@astryxdesign/theme-neutral/theme.css';
+import '@fontsource-variable/space-grotesk';
 import App from './App';
-import reportWebVitals from './reportWebVitals';
+import './index.css';
 
-const root = ReactDOM.createRoot(
-  document.getElementById('root') as HTMLElement
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Theme theme={neutralTheme} mode="dark">
+      <InternationalizationProvider locale="ko-KR" messages={{ 'ko-KR': koreanMessages }}>
+        <App />
+      </InternationalizationProvider>
+    </Theme>
+  </StrictMode>,
 );
-root.render(
-  <React.StrictMode>
-    <ChakraProvider theme={theme}>
-      <App />
-    </ChakraProvider>
-  </React.StrictMode>
-);
-
-// If you want to start measuring performance in your app, pass a function
-// to log results (for example: reportWebVitals(console.log))
-// or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
-reportWebVitals();

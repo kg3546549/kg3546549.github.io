@@ -1,46 +1,36 @@
-# Getting Started with Create React App
+# 김건 · Computer Engineer
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+[포트폴리오](https://kg-portfolio.fightinmidnight.com/)와 [디지털 명함](https://kg-portfolio.fightinmidnight.com/card/)에서 현재 화면을 PDF로 내려받을 수 있습니다. React 19, TypeScript, Vite와 Meta Astryx로 구성되어 있습니다.
 
-## Available Scripts
+## 로컬 실행
 
-In the project directory, you can run:
+Node.js 24에서 `npm ci`로 의존성을 설치합니다. 개발 서버와 빌드 미리보기는 각각 전용 포트를 사용합니다.
 
-### `npm start`
+- 개발 중에는 `npm run dev`로 [개발 서버](http://127.0.0.1:35465/)를 실행합니다.
+- `npm run build`는 지원서 편집용 로컬 빌드입니다. `.env.local`에 `RESUME_PHONE`, `RESUME_COMPANY`, `RESUME_JOB`, `RESUME_MOTIVATION`을 선택적으로 설정합니다.
+- 빌드 후 `npm run preview`로 [빌드 미리보기](http://127.0.0.1:35466/)를 실행합니다.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## 로보틱스 포트폴리오
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- [웹 포트폴리오](http://127.0.0.1:35466/apply/)는 01 클래식 블루로 열립니다. `#chatbot`, `#firmware`, `#rcs`, `#slam`, `#unity`, `#embedded`를 주소 끝에 붙이면 해당 프로젝트가 펼쳐집니다.
+- [이력서와 PDF 편집](http://127.0.0.1:35466/apply/?view=documents&color=01)에서 전체, 이력서, 포트폴리오, 현재 쪽을 선택합니다. 웹 화면에서 바로 인쇄하면 논문을 포함한 A4 7쪽이 출력됩니다.
+- [10가지 팔레트](http://127.0.0.1:35466/apply/?view=palettes)에서 색상을 고른 뒤 ‘웹 포트폴리오’를 누르면 같은 색상으로 웹 화면을 확인할 수 있습니다.
 
-### `npm test`
+- [상세 이력 포함](http://127.0.0.1:35466/apply/?view=documents&details=1)에서는 수상, 어학, 활동, 학력, 병역과 전체 프로젝트 목록을 이력서에 추가합니다. 이력서만 출력하면 3쪽, 논문을 포함해 전체를 출력하면 9쪽입니다.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+`src/apply/Portfolio.tsx`와 `ResumeSections.tsx`에서 웹 구성과 목차를 관리합니다. 경력과 프로젝트 목록은 `src/data/portfolioData.ts`를 사용합니다. Anime.js로 화면 전환을 제어하며 프로젝트별 도해는 Hairline React 컴포넌트를 사용합니다. 웹과 인쇄본은 `src/apply/Documents.tsx`에서 지원용 사례 본문을 공유합니다. 웹용 시연 영상은 `public/apply/demos/`에 있으며 인쇄 시에는 정지 화면만 사용합니다.
 
-### `npm run build`
+## Vercel 공개판
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- Vercel 프로젝트 `geon-kim-portfolio`의 [대표 주소](https://kg-portfolio.fightinmidnight.com/)는 `kg-portfolio.fightinmidnight.com`입니다. [기존 주소](https://portfolio.fightinmidnight.com/)와 [Vercel 기본 주소](https://geon-kim-portfolio.vercel.app/)도 같은 프로젝트에 연결돼 있습니다.
+- `npm run build:public`으로 공개용 `dist-public` 폴더만 만듭니다. 공개판은 클래식 블루 웹 포트폴리오를 루트에서 열고 전화번호, 지원서 문구, 편집기, 사진 원본 폴더를 일괄 배포하지 않습니다. Vercel에는 이 폴더의 정적 결과물만 배포합니다.
+- `npm run preview -- --mode published --port 35481`로 공개판을 확인할 수 있습니다. 일반 빌드인 `npm run build`와 `dist`는 로컬 이력서 편집용입니다.
+- 공개용 HTML과 공유 카드 원본은 `site/index.html`과 `site/share-card.html`입니다. 공개판의 canonical, Open Graph, X 카드 이미지에는 `vite.config.ts`에 지정한 대표 주소를 사용합니다. 다른 도메인으로 빌드할 때만 `VITE_SITE_URL`을 지정합니다.
+- 아이콘과 카드 파일은 `public/brand`에 있습니다. 그림을 수정한 경우 Playwright와 Chromium이 있는 환경에서 `node site/render-brand.cjs`로 다시 만들 수 있습니다. 시스템 브라우저는 `CHROMIUM_PATH`로 지정합니다.
+- `site/publicBuild.ts`에서 공개 필드와 파일 목록을 관리합니다. 배포 전 모든 프로젝트의 이미지와 링크, PDF·영상, 공유 이미지의 HTTP 상태와 전화번호 비노출을 확인합니다. 경력 지표 작성 메모와 로컬 환경 파일은 커밋하지 않습니다.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 배포 전 검사
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`npm test`와 `npm run build:public`을 실행합니다. 공개 빌드는 타입 검사와 Vite 빌드를 진행한 뒤 Chromium에서 포트폴리오와 명함을 7가지 너비로 확인합니다. Linux에서는 패키지로 설치한 Chromium을 사용합니다. Windows와 macOS에서는 설치된 Chrome을 사용하거나 `CHROMIUM_PATH`를 지정합니다.
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+실패하면 이전 공개 파일이 유지됩니다. `npm run check:unslop`으로 기존 산출물을 다시 검사하고 [검수 지침](AGENTS.md)에 따라 `.verification/`의 화면을 비교합니다.

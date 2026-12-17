@@ -1,49 +1,41 @@
-import { Project } from '../../types/portfolio';
+import type { ReaderProduct } from '../../types/portfolio';
 
-export const biometricTerminalPlatform: Project = {
-  title: '지문·얼굴인증 단말 개발 및 운영 안정화',
-  type: 'project',
-  description:
-    'Bare-metal, RTOS, Linux 기반으로 지문·얼굴인증 단말을 개발하고, 서버 연동 인증과 현장 장애 분석을 통해 운영 안정화를 수행했습니다.',
-  techStack: [
-    'C',
-    'C++',
-    'Linux',
-    'Qt',
-    'STM32',
-    'uC/OS-II',
-    'Ethernet',
-    'OTA',
+export const fingerprintReader: ReaderProduct = {
+  id: 'finger-reader',
+  title: '지문리더 개발',
+  photo: {
+    src: '/images/WorkProject/biometric-terminal-stabilization/s1-finger-reader.jpg',
+    alt: '지문 센서와 숫자 키패드가 있는 에스원 지문리더',
+  },
+  summary: 'STM32 기반 지문 인증과 Ethernet 장비 관리, OTA 구현',
+  work: [
+    {
+      label: '지문 인증 펌웨어',
+      text: 'STM32에서 ISO 19794 규격의 지문 데이터를 처리하는 펌웨어를 개발했습니다. uC/OS-II에서 인증 처리와 단말 통신을 나눠 실행하도록 태스크를 구성하고, 태스크 사이에 데이터를 전달하는 큐를 설계했습니다.',
+    },
+    {
+      label: '장비 관리와 장애 대응',
+      text: '관리 서버와 지문리더가 Ethernet으로 상태와 제어 명령을 주고받는 프로토콜을 개발했습니다. 설치된 단말의 펌웨어를 원격으로 갱신하는 OTA 기능을 구현하고, 현장에서 발생한 통신 장애를 분석해 개선했습니다.',
+    },
   ],
-  duration: '2019.02 - 현재',
-  image: '/images/WorkProject/biometric-terminal-stabilization/s1-face-reader.png',
-  content: `### 개요
-**Bare-metal, RTOS, Linux** 기반 임베디드 단말에서 지문인증기와 얼굴인식 단말을 개발하고, 실제 운영 중 발생하는 장애를 분석해 개선했습니다.
+};
 
-단말 애플리케이션 개발에 그치지 않고 **네트워크 드라이버 이슈 분석, OTA, 서버 기반 인증 프로토콜, 현장 테스트 대응** 까지 폭넓게 수행했습니다.
-
-## 내가 맡은 역할
-- STM32, Rockchip, AVR, PIC 기반 Embedded Device Application 개발
-- uC/OS-II 기반 Firmware Task 및 DataQueue 구조 설계
-- ISO19794 기반 지문인증 단말 개발 및 장애 대응
-- Linux + Qt 기반 얼굴인식 단말 UI/UX 개선
-- 서버 기반 얼굴 인증 프로토콜 개발 및 현장 테스트 대응
-
-## 기술 포인트
-- **지문인증 단말 운영 안정화** 및 이슈 대응
-- **서버 연동형 얼굴 인증** 프로토콜 설계
-- **OTA 플랫폼 및 프로그램 개발**
-- 네트워크 드라이버 장애 원인 분석 및 개선 개발
-- 출입/방범/식당/근태 시스템의 실운영 환경 대응
-
-## 토스플레이스와의 접점
-- 여러 OS 환경에서의 디바이스 소프트웨어 개발 경험
-- 단말 기능 개발부터 운영 안정화까지 연결된 경험
-- 현장 장애를 재현하고 원인을 분석해 개선하는 실무 역량`,
-  highlights: [
-    'Bare-metal, RTOS, Linux 기반 임베디드 단말 개발 경험',
-    '지문인증 단말 개발, OTA, 운영 장애 대응 수행',
-    'Linux + Qt 기반 얼굴인식 단말 및 서버 기반 인증 연동 개발',
-    '현장 테스트와 네트워크 드라이버 이슈 분석을 통한 운영 안정화',
+export const faceReader: ReaderProduct = {
+  id: 'project-05',
+  title: '얼굴리더 개발',
+  photo: {
+    src: '/images/WorkProject/biometric-terminal-stabilization/s1-face-reader.png',
+    alt: '카메라와 인증 화면을 갖춘 에스원 얼굴리더',
+  },
+  summary: 'RK3399·Ubuntu 기반 얼굴 인증 화면과 서버 연동 개발, 초기 장애 분석 및 개선',
+  work: [
+    {
+      label: '인증 화면과 서버 연동',
+      text: 'RK3399 기반 얼굴리더의 Ubuntu 환경에서 펌웨어와 Qt 인증 화면을 개발했습니다. 리더와 서버가 얼굴 인증 요청과 결과를 주고받는 통신 규격을 구현하고 현장에서 동작을 확인했습니다.',
+    },
+    {
+      label: '초기 장애 대응',
+      text: '도입 초기에 접수된 장애를 재현하고 단말 동작과 서버 응답을 대조해 원인을 추적했습니다. 이슈별로 수정 범위와 진행 상황을 관리하고, 개선한 펌웨어를 현장에 적용했습니다.',
+    },
   ],
 };

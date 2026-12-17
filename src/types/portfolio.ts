@@ -1,12 +1,20 @@
 export interface Technology {
   name: string;
-  level: 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
+  level?: 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
   badges?: string[];
 }
 
 export interface TechCategory {
   category: string;
   technologies: Technology[];
+}
+
+export interface ReaderProduct {
+  id: string;
+  title: string;
+  photo: { src: string; alt: string; model?: string; manual?: string };
+  summary: string;
+  work: { id?: string; label: string; text: string }[];
 }
 
 export interface Project {
@@ -17,6 +25,11 @@ export interface Project {
   github?: string;
   link?: string;
   image?: string;
+  printImage?: string;
+  video?: { youtubeId: string; title: string; channel: string };
+  implementation?: { heading: string; body: string }[];
+  readers?: ReaderProduct[];
+  previewImage?: string;
   content?: string;
   highlights: string[];
   type: 'project' | 'toy' | 'research';
@@ -37,7 +50,7 @@ export interface Activity {
   organization: string;
   duration: string;
   description: string;
-  type: 'Technical Committee' | 'Interpretation' | 'Volunteer' | 'Mentoring' | 'Other';
+  type: 'Judge' | 'Technical Committee' | 'Interpretation' | 'Volunteer' | 'Mentoring' | 'Other';
 }
 
 export interface LanguageCertification {

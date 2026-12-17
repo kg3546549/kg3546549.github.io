@@ -2,14 +2,14 @@ import { Project } from '../../types/portfolio';
 
 export const networkPacketAnalyzer: Project = {
   title: "단말 통신 로그·패킷 분석 도구",
-  description: "리더 장비와 관리 시스템 간 통신 데이터를 분석해 장애 원인 파악과 프로토콜 디버깅을 지원하는 분석 도구",
+  description: "리더기와 관리 서버 사이에 오가는 패킷을 날짜와 프로토콜별로 필터링하고, 요청과 응답을 비교해 통신 장애가 발생한 구간을 찾는 도구를 개발했습니다.",
   techStack: [
-    "Dart",
+    "TShark",
     "Flutter",
-    "TypeScript",
-    "React.js",
     "Electron.js",
-    "TShark"
+    "Dart",
+    "TypeScript",
+    "React.js"
   ],
   duration: "2022.06",
   github: "",

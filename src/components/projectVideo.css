@@ -1,0 +1,27 @@
+.project-video {
+  margin: 1.5rem 0;
+  min-width: 0;
+}
+.project-video iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  border: 0;
+  background: #101c2e;
+}
+.project-video figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-top: 8px;
+  font-size: .875rem;
+}
+.project-video-link { white-space: nowrap; text-decoration: underline; text-underline-offset: .18em; }
+.catalog-item h3 .project-video-link { margin-left: .85em; color: var(--rail); font-size: .87em; font-weight: 600; }
+@media print {
+  .project-video iframe { display: none; }
+  .project-video { margin: .5em 0; break-inside: avoid; }
+}

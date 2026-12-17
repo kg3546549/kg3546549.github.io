@@ -1,0 +1,19 @@
+.isodraw{display:block;width:100%;height:auto;overflow:visible;fill:none;stroke:var(--dk,#013b90);stroke-width:var(--weight,1.65);stroke-linejoin:round;stroke-linecap:round}
+.isodraw .paper{fill:var(--sheet,#fff)}
+.isodraw .tint{fill:var(--tint,#eef6ff)}
+.isodraw .side{fill:var(--edge,#d2e5ff)}
+.isodraw .bridge{stroke:none;fill:var(--edge,#d2e5ff)}
+.isodraw .ink{fill:var(--dk,#013b90);stroke:none}
+.isodraw .blue{fill:var(--sk,#006ec8);stroke:none}
+.isodraw .rule,.isodraw .fine,.isodraw .grid,.isodraw .dashed,.isodraw .route,.isodraw .signal,.isodraw .bold,.isodraw .laser,.isodraw .wire{fill:none}
+.isodraw .rule,.isodraw .signal,.isodraw .wire,.isodraw .dashed,.isodraw .route,.isodraw .laser{stroke:var(--sk,#006ec8)}
+.isodraw .fine{stroke-width:1.25}
+.isodraw .rule{stroke-width:1.5}
+.isodraw .grid{stroke:var(--edge,#d2e5ff);stroke-width:1.25}
+.isodraw .scan,.isodraw .touch-scan,.isodraw .approval{opacity:0}
+.isodraw .finger-lines{fill:none;stroke-width:1.85}
+.isodraw .bold,.isodraw .route{stroke-width:3.3}
+.isodraw .route{stroke-dasharray:4 5}
+.isodraw .laser{stroke-width:2.8}
+.isodraw .signal,.isodraw .wire{stroke-width:2.3}
+.isodraw .dashed{stroke-dasharray:3 4;stroke-width:1.35}
