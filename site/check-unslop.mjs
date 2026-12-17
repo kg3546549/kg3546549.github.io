@@ -53,14 +53,19 @@ function inspect(isCard) {
   const qr = one('.card-qr svg').getBoundingClientRect();
   const address = one('.card-contact address').getBoundingClientRect();
   const frame = one('.business-card').getBoundingClientRect();
-  check(qr.width >= 54 && qr.left >= address.right + 6 && qr.right <= frame.right &&
-    qr.bottom <= frame.bottom, 'QR collides with contact or leaves its column');
+  const role = one('.card-role').getBoundingClientRect();
+  const besideRole = qr.left >= role.right + 6 && qr.bottom <= address.top - 6;
+  const besideAddress = qr.left >= address.right + 6 && qr.top >= role.bottom + 6;
+  check(qr.width >= 54 && (besideRole || besideAddress) &&
+    qr.right <= frame.right && qr.bottom <= frame.bottom, 'QR overlaps text or leaves the card');
   for (const link of document.querySelectorAll('.card-contact address a')) {
     check(link.scrollWidth <= link.clientWidth + 1 && link.clientHeight <= parseFloat(getComputedStyle(link).lineHeight) + 1,
       'contact clipped or wrapped');
   }
   check(one('.card-role h2').clientHeight <= parseFloat(text[1].lineHeight) + 1, 'job title wrapped');
-  if (innerWidth >= 634) check(Math.abs(frame.width / frame.height - 1.8) < .01, '90 × 50 card ratio');
+  check(one('.card-role p').clientHeight <= parseFloat(text[3].lineHeight) + 1, 'specialties wrapped');
+  check(Math.abs(frame.width / frame.height - 1.8) < .01, '90 × 50 card ratio');
+  check(Math.abs(frame.width - Math.min(612, Math.max(304, innerWidth * .92))) < 1, 'unexpected card width');
   return { failures, sizes };
 }
 
@@ -72,6 +77,7 @@ export async function checkDesign(dir) {
     build: { outDir: resolve(dir) }, preview: { host: '127.0.0.1', port: 0 } });
   let browser;
   const errors = new Set();
+  const widths = [320, 375, 390, 565, 566, 633, 634, 768, 1280];
   try {
     browser = await launchBrowser();
     const page = await browser.newPage({ reducedMotion: 'reduce', locale: 'ko-KR' });
@@ -84,23 +90,23 @@ export async function checkDesign(dir) {
       await page.goto(base + path);
       await page.locator('h1').waitFor({ timeout: 10000 });
       let previous;
-      for (const width of [320, 375, 390, 633, 634, 768, 1280]) {
+      for (const width of widths) {
         await page.setViewportSize({ width, height: 900 });
         await page.evaluate(async () => {
           document.body.getBoundingClientRect();
           await document.fonts.ready;
         });
         const { failures, sizes } = await page.evaluate(inspect, path === '/card/');
-        if (width === 634 && sizes) {
+        if (sizes && (width === 566 || width === 634)) {
           sizes.forEach((size, i) => {
             if (Math.abs(size - previous[i]) > 2) {
-              failures.push('633→634px text jump ' + previous[i].toFixed(1) + '→' + size.toFixed(1));
+              failures.push((width - 1) + '→' + width + 'px text jump ' + previous[i].toFixed(1) + '→' + size.toFixed(1));
             }
           });
         }
         previous = sizes;
         failures.forEach(failure => errors.add(path + ' ' + width + 'px ' + failure));
-        if ([320, 390, 633, 634, 1280].includes(width)) {
+        if ([320, 390, 565, 566, 633, 634, 1280].includes(width)) {
           await page.screenshot({ path: join(out, (path === '/' ? 'home' : 'card') + '-' + width + '.png') });
         }
       }
@@ -110,7 +116,7 @@ export async function checkDesign(dir) {
     await server.close();
   }
   if (errors.size) throw Error('Unslop checks failed\n' + [...errors].join('\n'));
-  console.log('Unslop project checks passed on both routes at 7 widths. Screenshots in .verification/');
+  console.log('Unslop project checks passed on both routes at ' + widths.length + ' widths. Screenshots in .verification/');
 }
 
 if (import.meta.main) await checkDesign('dist-public');

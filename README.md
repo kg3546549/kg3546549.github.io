@@ -33,6 +33,6 @@ Node.js 24에서 `npm ci`로 의존성을 설치합니다. 개발 서버와 빌�
 
 ## 배포 전 검사
 
-`npm test`와 `npm run build:public`을 실행합니다. 공개 빌드는 타입 검사와 Vite 빌드를 진행한 뒤 Chromium에서 포트폴리오와 명함을 7가지 너비로 확인합니다. Linux에서는 패키지로 설치한 Chromium을 사용합니다. Windows와 macOS에서는 설치된 Chrome을 사용하거나 `CHROMIUM_PATH`를 지정합니다.
+`npm test`와 `npm run build:public`을 실행합니다. 공개 빌드는 타입 검사와 Vite 빌드를 진행한 뒤 Chromium에서 포트폴리오와 명함을 9가지 너비로 확인합니다. Linux에서는 패키지로 설치한 Chromium을 사용합니다. Windows와 macOS에서는 설치된 Chrome을 사용하거나 `CHROMIUM_PATH`를 지정합니다.
 
 실패하면 이전 공개 파일이 유지됩니다. `npm run check:unslop`으로 기존 산출물을 다시 검사하고 [검수 지침](AGENTS.md)에 따라 `.verification/`의 화면을 비교합니다.

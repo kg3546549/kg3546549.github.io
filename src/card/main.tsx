@@ -45,7 +45,7 @@ function CardPage() {
           <div className="card-body">
             <div className="card-role">
               <h2 lang="en">{title}</h2>
-              <p>임베디드　·　웹·앱　·　로보틱스</p>
+              <p>임베디드 · 웹·앱 · 로보틱스</p>
             </div>
             <div className="card-contact">
               <address>
