@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Portfolio } from './Portfolio';
 import { DocumentPage } from './Documents';
 import { email, paper } from './content';
+import content from '../data/content.json';
 import { portfolioData } from '../data/portfolioData';
 
 beforeEach(() => {
@@ -25,19 +26,22 @@ describe('web portfolio', () => {
     expect(container.querySelector('.web-mast, .compact-pdf')).toBeNull();
     expect(screen.getByRole('link', { name: '명함 보기' })).toHaveAttribute('href', '/card/');
     expect(screen.getByRole('button', { name: '포트폴리오 PDF 다운로드' })).toBeEnabled();
-    expect(container.querySelector('a[href="mailto:kg354654932@gmail.com"]')).toBeInTheDocument();
+    expect(container.querySelector('a[href="mailto:' + content.profile.email + '"]')).toBeInTheDocument();
     expect(container.querySelector('article')?.id).toBe('chatbot');
     expect(container.querySelector('#chatbot-story')).toBeVisible();
-    expect(container.querySelector('#career')).toHaveTextContent('현장 기술지원 AX');
+    for (const job of content.career) {
+      expect(container.querySelector('#career')).toHaveTextContent(job.company);
+      if (job.chatbot) expect(container.querySelector('#career')).toHaveTextContent(job.chatbot);
+    }
     expect(container.querySelector('#intro')).not.toHaveTextContent('2만');
-    expect(container.querySelector('#role')).toHaveTextContent('김건 · Computer Engineer');
+    expect(container.querySelector('#role')).toHaveTextContent(content.profile.name + ' · ' + content.profile.title);
     expect(container.querySelector('#tech')).toBeNull();
     expect(container.querySelector('#activities')).not.toHaveTextContent('통역');
     expect(container.querySelector('#awards')).not.toHaveTextContent('2016');
     expect(container.querySelector('#chatbot-story')).not.toHaveTextContent('60 / 60');
-    expect(container.querySelector('#chatbot-story')).toHaveTextContent('배포 전');
-    expect(container.querySelector('#activities')).toHaveTextContent('전국기능경기대회 공업전자기기 심사위원');
-    expect(container.querySelector('#languages')).toHaveTextContent('동시통역');
+    expect(container.querySelector('#chatbot-story')).toHaveTextContent(content.projects.chatbot.status);
+    expect(container.querySelector('#activities')).toHaveTextContent(content.activities[0].title);
+    for (const lang of content.languages) if (lang.description) expect(container.querySelector('#languages')).toHaveTextContent(lang.description);
     expect(screen.getByText('업무 프로젝트')).toBeVisible();
     expect(screen.getByText('개인 프로젝트')).toBeVisible();
   });
@@ -45,7 +49,7 @@ describe('web portfolio', () => {
   it('opens the bookmarked project, keeps the paper link and honors reduced motion', () => {
     history.replaceState(null, '', '/apply/?color=01#slam');
     const { container } = render(<Portfolio address={email} openDocuments={() => {}} />);
-    expect(screen.getByRole('button', { name: 'ROS 기반 SLAM 및 Navigation' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: content.projects.slam.title })).toHaveAttribute('aria-expanded', 'true');
     expect(container.querySelector('video')).toHaveAttribute('src', '/apply/demos/slam.mp4');
     expect(container.querySelector('video')).toHaveAttribute('preload', 'none');
     expect(container.querySelector('#slam a[href="' + paper + '"]')).toBeInTheDocument();
@@ -57,16 +61,18 @@ describe('web portfolio', () => {
     const drawings = container.querySelectorAll('.project-row svg[data-drawing]');
     expect(new Set(Array.from(drawings, svg => svg.getAttribute('data-drawing'))).size).toBe(7);
     expect(new Set(Array.from(drawings, svg => svg.innerHTML)).size).toBe(7);
-    fireEvent.click(screen.getByRole('button', { name: '에스원 카드리더' }));
+    fireEvent.click(screen.getByRole('button', { name: content.projects.readers.title }));
     const readers = container.querySelector('#s1-readers-story')!;
-    expect(Array.from(readers.querySelectorAll('h4'), h => h.textContent)).toEqual(['카드리더 개발', '지문리더 개발', '얼굴리더 개발']);
+    expect(Array.from(readers.querySelectorAll('h4'), h => h.textContent)).toEqual(content.projects.readers.products.map(p => p.title));
     expect(Array.from(readers.querySelectorAll<HTMLImageElement>('.reader-product img'), img => img.src.split('/').at(-1)))
       .toEqual(['s1-card-reader.jpeg', 's1-finger-reader.jpg', 's1-face-reader.png']);
-    for (const term of ['RF카드', 'CDR-10010', '약 2만 대', '무인단말 연동', 'ISO 19794', 'RK3399', 'Ubuntu']) {
-      expect(readers).toHaveTextContent(term);
+    expect(readers).toHaveTextContent('CDR-10010');
+    for (const reader of content.projects.readers.products) {
+      for (const task of reader.work) expect(readers).toHaveTextContent(task.text);
     }
     expect(container).not.toHaveTextContent(/비접촉 카드|클라우드 접속 장애|xv6/i);
-    expect(container.querySelector('#intro')).toHaveTextContent(/펌웨어.*웹·앱.*로보틱스/);
+    expect(container.querySelector('#intro')).toHaveTextContent(content.intro.introduction);
+    for (const field of content.intro.domains) expect(container.querySelector('#intro')).toHaveTextContent(field.text);
     expect(container.querySelector('#project-12 .selected-packet')).toBeInTheDocument();
     expect(container.querySelector('#project-12 .payload')).toBeInTheDocument();
     expect(container).not.toHaveTextContent(/APDU/);
@@ -76,7 +82,7 @@ describe('web portfolio', () => {
     history.replaceState(null, '', '/#' + id);
     const { container } = render(<Portfolio address={email} />);
     expect(container.querySelector('#' + id)).toBeVisible();
-    expect(screen.getByRole('button', { name: '에스원 카드리더' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('button', { name: content.projects.readers.title })).toHaveAttribute('aria-expanded', 'true');
   });
 
   it('groups personal work, keeps both robotics papers and links the pilot video without exposing the private repository', () => {
@@ -86,18 +92,19 @@ describe('web portfolio', () => {
     const robotics = container.querySelector('#rcs')!.closest('.work-group')!;
     expect(robotics.querySelectorAll('article')).toHaveLength(2);
     expect(robotics.querySelectorAll('.publications h3')).toHaveLength(2);
-    fireEvent.click(screen.getByRole('button', { name: '갯벌 안전시설물 제어 시스템' }));
+    fireEvent.click(screen.getByRole('button', { name: content.projects.mudflat.title }));
     const story = container.querySelector('#mudflat-story');
-    for (const term of ['설계하고 구현', '7일치 시간표', '통신 이상', 'LED 패널', 'WebSocket', '명령 ID',
-      'React', 'NestJS', 'PostgreSQL', 'Prisma', 'Web CLI', 'OTA', 'SHA-256', '재부팅']) {
-      expect(story).toHaveTextContent(term);
+    expect(story).toHaveTextContent(content.projects.mudflat.description);
+    for (const part of content.projects.mudflat.implementation) {
+      expect(story).toHaveTextContent(part.heading);
+      expect(story).toHaveTextContent(part.body);
     }
     expect(story?.querySelector('.record-list')).toBeNull();
-    expect(container.querySelector('#mudflat')).toHaveTextContent('공공디자인 파일럿 도입형 과제');
+    expect(container.querySelector('#mudflat')).toHaveTextContent(content.projects.mudflat.summary);
     expect(container.querySelector('#mudflat a[href*="github.com"]')).toBeNull();
     expect(container.querySelector('#mudflat iframe')).toHaveAttribute('src', 'https://www.youtube-nocookie.com/embed/L91VWTd3Ep8');
     expect(container.querySelector('#mudflat a')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=L91VWTd3Ep8');
-    expect(container.querySelector('a[href="https://github.com/kg3546549"]')).toBeInTheDocument();
+    expect(container.querySelector('a[href="' + content.profile.github + '"]')).toBeInTheDocument();
     expect(container.querySelector('#projects')).not.toHaveTextContent(/카드 번호 변환기|이미지 변환 프로그램/);
   });
 
@@ -120,10 +127,13 @@ describe('web portfolio', () => {
     const links = container.querySelectorAll<HTMLAnchorElement>('nav a');
     expect(links).toHaveLength(8);
     links.forEach(link => expect(container.querySelector(link.hash)).toBeInTheDocument());
-    for (const [id, count] of Object.entries({ career: 2, education: 3, awards: 5, languages: 2, activities: 2 })) {
+    for (const [id, count] of Object.entries({
+      career: content.career.length, education: content.education.length + content.military.length,
+      awards: content.awards.length, languages: content.languages.length, activities: content.activities.length,
+    })) {
       expect(container.querySelectorAll('#' + id + ' .career-row')).toHaveLength(count);
     }
-    expect(container.querySelectorAll('#career li')).toHaveLength(13);
+    expect(container.querySelectorAll('#career li')).toHaveLength(content.career.flatMap(item => item.projects).length);
     expect(container.querySelector('.arm-figure')).toBeNull();
   });
 
@@ -135,9 +145,8 @@ describe('web portfolio', () => {
     expect(container.querySelector('.catalog-readers')).toHaveTextContent('CDR-10010');
     expect(container.querySelector('.catalog-item .project-video-link')).toHaveAttribute('href', 'https://www.youtube.com/watch?v=L91VWTd3Ep8');
     expect(container.querySelector('.catalog-item iframe')).toBeNull();
-    expect(container.querySelectorAll('.extended-cv .cv-entry')).toHaveLength(7);
-    expect(container).toHaveTextContent('OPIc IM2');
-    expect(container).toHaveTextContent('SJPT Level 6');
+    expect(container.querySelectorAll('.extended-cv .cv-entry')).toHaveLength(content.awards.length + content.activities.length);
+    for (const item of content.languages) expect(container).toHaveTextContent(item.exam + ' ' + item.level);
   });
 
   it.each([2, 3])('prints stills instead of video controls on case page %i', index => {

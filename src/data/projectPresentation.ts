@@ -1,3 +1,4 @@
+import content from './content.json';
 import {
   fieldChatbot, s1Readers, accessControllerPlatform, mudflatSafety, networkPacketAnalyzer,
   robotWebService, ros_slam_navigation,
@@ -5,13 +6,13 @@ import {
 import type { Project } from '../types/portfolio';
 
 const summaries = new Map<Project, string>([
-  [fieldChatbot, '기술문서 검색과 근거 인용을 연결한 현장 질의응답'],
-  [s1Readers, '카드리더·지문리더·얼굴리더 펌웨어 개발과 현장 장애 대응'],
-  [accessControllerPlatform, '센서 이벤트 처리와 주변 장치의 응답 장애 분석'],
-  [mudflatSafety, '공공디자인 파일럿 도입형 과제 · 제어기와 웹 관제 시스템 설계·구현'],
-  [networkPacketAnalyzer, '단말과 관리 서버의 요청·응답 패킷을 대조해 통신 오류 추적'],
-  [robotWebService, '웹 조이스틱으로 이동 로봇을 제어하고 LiDAR와 카메라로 주행 확인'],
-  [ros_slam_navigation, '지도 생성, AMCL 위치 추정과 목표 지점까지의 경로 계획'],
+  [fieldChatbot, content.projects.chatbot.summary],
+  [s1Readers, content.projects.readers.summary],
+  [accessControllerPlatform, content.projects.embedded.summary],
+  [mudflatSafety, content.projects.mudflat.summary],
+  [networkPacketAnalyzer, content.projects.packets.summary],
+  [robotWebService, content.projects.rcs.summary],
+  [ros_slam_navigation, content.projects.slam.summary],
 ]);
 
 export function projectSummary(project: Project) {

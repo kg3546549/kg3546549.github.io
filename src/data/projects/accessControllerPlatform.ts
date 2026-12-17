@@ -1,7 +1,8 @@
+import content from '../content.json';
 import { Project } from '../../types/portfolio';
 
 export const accessControllerPlatform: Project = {
-  title: '출입·방범 제어장치 개발',
+  title: content.projects.embedded.title,
   type: 'project',
   description:
     '센서 입력과 출입 요청을 처리하는 제어 펌웨어를 개발했습니다. 단말 무응답 장애를 재현해 내부 이벤트 처리와 장치 간 통신 구간을 나눠 분석했습니다.',

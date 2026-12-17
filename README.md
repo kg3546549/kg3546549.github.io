@@ -2,6 +2,12 @@
 
 [포트폴리오](https://kg-portfolio.fightinmidnight.com/)와 [디지털 명함](https://kg-portfolio.fightinmidnight.com/card/)에서 현재 화면을 PDF로 내려받을 수 있습니다. React 19, TypeScript, Vite와 Meta Astryx로 구성되어 있습니다.
 
+## 내용 수정
+
+Windows에서는 [portfolio-editor.cmd](./portfolio-editor.cmd)를 더블클릭합니다. 또는 Node.js 24와 Git이 있는 환경에서 `npm ci` 후 `npm run editor`를 실행합니다. [로컬 편집기](http://127.0.0.1:35478/editor/)에서 문구를 고치고 오른쪽에서 실제 화면을 확인합니다.
+
+**파일에 저장**은 이 PC의 콘텐츠 파일만 바꿉니다. **GitHub에 게시**를 누르고 확인하면 저장소의 `master`에 콘텐츠 파일 하나를 푸시합니다. 이후 Vercel에서 자동 검사를 거쳐 운영 사이트에 반영합니다. 처음 게시할 때는 GitHub 로그인이 필요할 수 있습니다. [편집 및 복구 방법](./PORTFOLIO_GUIDE.md)을 참고하세요.
+
 ## 로컬 실행
 
 Node.js 24에서 `npm ci`로 의존성을 설치합니다. 개발 서버와 빌드 미리보기는 각각 전용 포트를 사용합니다.
@@ -18,7 +24,7 @@ Node.js 24에서 `npm ci`로 의존성을 설치합니다. 개발 서버와 빌�
 
 - [상세 이력 포함](http://127.0.0.1:35466/apply/?view=documents&details=1)에서는 수상, 어학, 활동, 학력, 병역과 전체 프로젝트 목록을 이력서에 추가합니다. 이력서만 출력하면 3쪽, 논문을 포함해 전체를 출력하면 9쪽입니다.
 
-`src/apply/Portfolio.tsx`와 `ResumeSections.tsx`에서 웹 구성과 목차를 관리합니다. 경력과 프로젝트 목록은 `src/data/portfolioData.ts`를 사용합니다. Anime.js로 화면 전환을 제어하며 프로젝트별 도해는 Hairline React 컴포넌트를 사용합니다. 웹과 인쇄본은 `src/apply/Documents.tsx`에서 지원용 사례 본문을 공유합니다. 웹용 시연 영상은 `public/apply/demos/`에 있으며 인쇄 시에는 정지 화면만 사용합니다.
+`src/apply/Portfolio.tsx`와 `ResumeSections.tsx`에서 웹 구성과 목차를 관리합니다. 공개 문구는 `src/data/content.json`에서 읽고 프로젝트 구성은 `src/data/portfolioData.ts`에서 관리합니다. Anime.js로 화면 전환을 제어하며 프로젝트별 도해는 Hairline React 컴포넌트를 사용합니다. 웹과 인쇄본은 `src/apply/Documents.tsx`에서 지원용 사례 본문을 공유합니다. 웹용 시연 영상은 `public/apply/demos/`에 있으며 인쇄 시에는 정지 화면만 사용합니다.
 
 ## Vercel 공개판
 

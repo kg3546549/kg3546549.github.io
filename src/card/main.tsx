@@ -1,3 +1,4 @@
+import content from '../data/content.json';
 import { useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { QRCodeSVG } from 'qrcode.react';
@@ -10,7 +11,7 @@ const { name, title, email, avatar, github } = portfolioData.profile;
 const home = (import.meta.env.VITE_SITE_URL || 'https://kg-portfolio.fightinmidnight.com').replace(/\/$/, '') + '/';
 
 function saveContact() {
-  const lines = ['BEGIN:VCARD', 'VERSION:3.0', 'N:김;건;;;', 'FN:' + name, 'TITLE:' + title,
+  const lines = ['BEGIN:VCARD', 'VERSION:3.0', name === '김건' ? 'N:김;건;;;' : 'N:' + name + ';;;;', 'FN:' + name, 'TITLE:' + title,
     'EMAIL;TYPE=INTERNET:' + email, 'URL:' + home, 'URL:' + github, 'END:VCARD', ''];
   saveFile(new Blob([lines.join('\r\n')], { type: 'text/vcard;charset=utf-8' }), name + '.vcf');
 }
@@ -37,15 +38,15 @@ function CardPage() {
       </div>
       {copy === 'manual' && <input aria-label="명함 주소" value={home + 'card/'} readOnly onFocus={e => e.target.select()} />}
       <div className="card-frame" ref={card}>
-        <article className="business-card" aria-label="김건 명함">
+        <article className="business-card" aria-label={name + ' 명함'}>
           <header className="card-identity">
             <img src={'/' + avatar} width="176" height="176" alt="" />
-            <div><h1>{name}</h1><span lang="en">Geon Kim</span></div>
+            <div><h1>{name}</h1><span lang="en">{content.profile.englishName}</span></div>
           </header>
           <div className="card-body">
             <div className="card-role">
               <h2 lang="en">{title}</h2>
-              <p>임베디드 · 웹·앱 · 로보틱스</p>
+              <p>{content.profile.specialties}</p>
             </div>
             <div className="card-contact">
               <address>

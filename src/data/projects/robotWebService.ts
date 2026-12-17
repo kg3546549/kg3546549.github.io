@@ -1,7 +1,8 @@
+import content from '../content.json';
 import { Project } from '../../types/portfolio';
 
 export const robotWebService: Project = {
-  title: "실시간 로봇 모니터링 및 제어 시스템",
+  title: content.projects.rcs.title,
   type: "toy",
   description: "ROS1 로봇을 WebSocket 기반으로 제어하는 Robot Control System 웹 대시보드",
   techStack: [

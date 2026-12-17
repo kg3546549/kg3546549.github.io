@@ -1,6 +1,7 @@
 import { copyFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import content from '../src/data/content.json';
 import { portfolioData } from '../src/data/portfolioData';
 import * as projectExports from '../src/data/projects';
 
@@ -16,6 +17,16 @@ const assets = [
   'apply/research/wp1-1.jpg', 'apply/research/wp1-2.jpg',
   'site.webmanifest', 'favicon.ico',
 ];
+
+export function fillMetadata(html: string, origin: string) {
+  const { name, title, email, github } = content.profile;
+  const fields: Record<string, string> = {
+    NAME: name, ENGLISH_NAME: content.profile.englishName, TITLE: title, EMAIL: email, GITHUB: github,
+    SPECIALTIES: content.profile.specialties, SITE_ORIGIN: new URL(origin).origin,
+  };
+  return html.replace(/__([A-Z_]+)__/g, (tag, key) => (fields[key] ?? tag)
+          .replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;'));
+}
 
 // Only publish display fields. The application editor and private contact details stay local.
 export function publicBuild(origin: string): Plugin {
@@ -37,8 +48,7 @@ export function publicBuild(origin: string): Plugin {
     name: 'public-portfolio',
     enforce: 'pre',
     transformIndexHtml: { order: 'pre', handler: (html, context) =>
-      (context.path === '/card/index.html' ? html : readFileSync('site/index.html', 'utf8'))
-        .replaceAll('__SITE_ORIGIN__', new URL(origin).origin) },
+      fillMetadata(context.path === '/card/index.html' ? html : readFileSync('site/index.html', 'utf8'), origin) },
     load(id) {
       if (id.endsWith('/src/data/projects/index.ts')) {
         return entries.map(({ key, props }) => 'export const ' + key + '=' + JSON.stringify(props) + ';').join('\n');

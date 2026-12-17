@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>포트폴리오 편집</title>
+  <link rel="icon" href="/favicon.ico" />
+</head>
+<body>
+  <header class="top">
+    <h1>포트폴리오 편집</h1>
+    <span id="state" role="status">불러오는 중…</span>
+    <div class="actions">
+      <button id="save" disabled>파일에 저장</button>
+      <button id="publish" class="primary" disabled>GitHub에 게시</button>
+    </div>
+  </header>
+  <main>
+    <nav aria-label="편집 항목"><div id="sections"></div>
+      <div class="tools">
+        <button id="restore">이전 저장본 불러오기</button>
+        <a href="https://kg-portfolio.fightinmidnight.com/" target="_blank" rel="noreferrer">공개 사이트 ↗</a>
+      </div>
+    </nav>
+    <section class="workspace">
+      <div class="section-head"><select aria-label="편집할 항목" id="choose"></select>
+        <h2 id="heading"></h2><button id="revert">이 항목 되돌리기</button>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+      <form id="fields" autocomplete="off"></form>
+    </section>
+    <section class="preview">
+      <div class="preview-bar"><div aria-label="미리보기 종류" role="group">
+        <button id="site" aria-pressed="true">포트폴리오</button>
+        <button id="card" aria-pressed="false">명함</button>
+      </div><button id="wide">크게 보기 ↗</button></div>
+      <div class="stage"><iframe title="수정 내용 미리보기"></iframe></div>
+    </section>
+  </main>
+  <dialog><form method="dialog">
+    <h2></h2><p></p>
+    <div class="actions"><button value="cancel" autofocus>취소</button><button class="primary" value="yes">확인</button></div>
+  </form></dialog>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

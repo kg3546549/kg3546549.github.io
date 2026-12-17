@@ -1,3 +1,4 @@
+import content from '../data/content.json';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { animate, createScope, stagger } from 'animejs';
 import { Button } from '@astryxdesign/core/Button';
@@ -21,6 +22,7 @@ import { projectGroup, projectSummary } from '../data/projectPresentation';
 import { Career, Credentials } from './ResumeSections';
 
 const { profile } = portfolioData;
+const { chatbot } = content.projects;
 const sections = [
   ['intro', '소개'], ['career', '경력사항'], ['projects', '프로젝트'],
   ['research', '연구 논문'], ['education', '학력·병역'], ['awards', '수상사항'],
@@ -79,7 +81,7 @@ function Profile({ address, active, openDocuments }: { address: string; active: 
     <div className="profile-card">
       <a className="person" href="#intro">
         <img src={'/' + profile.avatar} alt="" width="108" height="108" />
-        <div><strong>{profile.name}</strong><span lang="en">Geon Kim</span></div>
+        <div><strong>{profile.name}</strong><span lang="en">{content.profile.englishName}</span></div>
       </a>
       {openDocuments && <Button size="sm" className="compact-pdf" label="이력서 PDF" icon={<FileIcon />} onClick={openDocuments} />}
     </div>
@@ -105,15 +107,15 @@ function ProjectDetail({ project }: { project: Project }) {
   if (project.readers) return <ReaderDetails readers={project.readers} />;
   if (project === fieldChatbot) return <div className="web-story">
     <div className="story-facts">
-      <strong>에스원　/　2026</strong>
-      <p>사내 서비스 개발 · 배포 전</p>
-      <p>검색 증강 생성(RAG)</p>
+      <strong>{chatbot.company}　/　{chatbot.duration}</strong>
+      <p>{chatbot.status}</p>
+      <p>{chatbot.method}</p>
     </div>
     <div className="story-content">
-      <h3>기기별 기술문서에서 작업 절차 찾기</h3>
+      <h3>{chatbot.heading}</h3>
       <p>{project.description}</p>
-      {['기기별 자료 검색', '응답 지연 추적', '문서 접근 권한', '답변과 근거 검토'].map((heading, index) =>
-        <div className="case-note" key={heading}><h3>{heading}</h3><p>{project.highlights[index + 1]}</p></div>)}
+      {chatbot.notes.map(({ heading, body }) =>
+        <div className="case-note" key={heading}><h3>{heading}</h3><p>{body}</p></div>)}
     </div>
   </div>;
   const image = project.previewImage || project.printImage || project.image;
@@ -279,17 +281,17 @@ function Research() {
     return () => window.removeEventListener('hashchange', openStudy);
   }, []);
   return <section className="web-section" id="research" aria-label="로보틱스 연구 논문">
-    <div className="section-line"><h2>로보틱스 연구 논문</h2><span>ICROS 2026</span></div>
+    <div className="section-line"><h2>로보틱스 연구 논문</h2><span>{content.research.conference}</span></div>
     <div className="publications">
       <a className="paper-stack" href={paper} target="_blank" rel="noreferrer" aria-label="ICROS 2026 제1저자 논문 원문 PDF">
         {[2, 1].map(n => <img key={n} loading="lazy" src={`/apply/research/wp1-${n}.jpg`} alt="" />)}
       </a>
       <div>
         <h3>{paperTitle}</h3>
-        <p>김건(제1저자), 이강희　/　211–212쪽</p>
+        <p>{content.research.paperAuthors}</p>
         <a className="inline-action" href={paper} target="_blank" rel="noreferrer">논문 원문 PDF <Icon icon="externalLink" size="sm" /></a>
         <h3 id="unity">{unityTitle}</h3>
-        <p>방정혁, 김건(공저자), 이강희</p>
+        <p>{content.research.unityAuthors}</p>
         <button className="inline-action" aria-expanded={showStudy} aria-controls="unity-study"
           onClick={() => setShowStudy(!showStudy)}>{showStudy ? '연구 내용 접기' : '연구 내용 보기'} <Icon icon={showStudy ? 'arrowUp' : 'arrowDown'} size="sm" /></button>
       </div>
@@ -362,9 +364,7 @@ export function Portfolio({ address, openDocuments }: { address: string; openDoc
             <h1 id="role" className="hero-line">{profile.name} <span className="title-dot">·</span> <span lang="en">{profile.title}</span></h1>
             <p className="intro-text intro-lead">{portfolioData.about.introduction}</p>
             <dl className="intro-domains">
-              <div className="intro-text"><dt>임베디드</dt><dd>카드리더·지문리더·얼굴리더의 펌웨어와 통신 규격을 개발합니다. 현장에서 인증이 실패하면 직접 만든 RS422 분석 도구로 단말과 제어장치가 주고받은 요청과 응답을 대조합니다.</dd></div>
-              <div className="intro-text"><dt>웹·앱</dt><dd>갯벌 안전시설물의 통행 시간표를 계산하는 서버와 현장 신호등을 제어하는 웹 관제 화면을 만들었습니다. 에스원에서는 카드리더의 펌웨어를 원격으로 업데이트하는 Windows 앱을 개발했습니다.</dd></div>
-              <div className="intro-text"><dt>로보틱스</dt><dd>숭실대학교에서 ROS 기반 이동 로봇을 웹으로 원격 제어하는 시스템을 구현했습니다. LiDAR로 실내 지도를 만들고 로봇이 목표 지점까지 경로를 계획해 주행하는 과정을 실험했습니다.</dd></div>
+              {content.intro.domains.map(({ label, text }) => <div key={label} className="intro-text"><dt>{label}</dt><dd>{text}</dd></div>)}
             </dl>
             <div className="intro-actions">
               <a className="intro-link" href="#projects">프로젝트 보기 <Icon icon="arrowDown" /></a>

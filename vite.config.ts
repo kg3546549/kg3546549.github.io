@@ -1,4 +1,4 @@
-import { publicBuild } from './site/publicBuild';
+import { fillMetadata, publicBuild } from './site/publicBuild';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { loadEnv, type HtmlTagDescriptor } from 'vite';
@@ -37,6 +37,9 @@ export default defineConfig(({ mode }) => {
         name: 'portfolio-metadata',
         apply: 'build',
         transformIndexHtml(_html, context) {
+          if (!published && context.path === '/card/index.html') {
+            return fillMetadata(_html, env.VITE_SITE_URL || 'https://kg-portfolio.fightinmidnight.com');
+          }
           if (published || context.path !== '/index.html') return [];
           const tags: HtmlTagDescriptor[] = [];
           if (siteUrl) {

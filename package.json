@@ -8,6 +8,8 @@
   },
   "scripts": {
     "dev": "vite",
+    "editor": "node editor/server.mjs",
+    "test:editor": "node --test editor/checks.mjs",
     "start": "vite",
     "build": "tsc --noEmit && vite build",
     "build:public": "tsc --noEmit && node site/build-public.mjs",

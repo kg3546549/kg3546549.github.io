@@ -1,7 +1,8 @@
+import content from '../content.json';
 import { Project } from '../../types/portfolio';
 
 export const ros_slam_navigation: Project = {
-  title: "ROS 기반 SLAM 및 Navigation",
+  title: content.projects.slam.title,
   description: "ROS1 Melodic 환경에서 Lidar와 Depth Camera를 이용한 SLAM 및 자율주행 시스템 구현",
   techStack: [
     "Robot",
@@ -13,7 +14,7 @@ export const ros_slam_navigation: Project = {
     "Ubuntu",
     "ROS1 Melodic"
   ],
-  duration: "2025.01 - 2026.01",
+  duration: content.projects.slam.duration,
   github: "",
   image: "/images/ToyProject/ros-slam-navigation/slam.gif",
   previewImage: "/images/ToyProject/ros-slam-navigation/slam.webp",

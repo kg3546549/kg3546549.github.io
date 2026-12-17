@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import content from '../src/data/content.json' with { type: 'json' };
 
 async function launchBrowser() {
   if (process.env.CHROMIUM_PATH) return chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -13,24 +14,25 @@ async function launchBrowser() {
 
 function checkPublicFiles(dir) {
   if (existsSync(join(dir, 'apply/index.html'))) throw Error('Private application editor in public output');
+  if (existsSync(join(dir, 'editor'))) throw Error('Local editor in public output');
   for (const file of readdirSync(dir, { recursive: true })) {
     if (!/\.(html|js|json|webmanifest)$/.test(file)) continue;
     const text = readFileSync(join(dir, file), 'utf8');
-    if (/(?:\+82[ -]?10|010)[ -]\d{4}[ -]\d{4}|github\.com\/[^/\s"']+\/mudflat\b|greetinghr\.com\/\w+\/o\//i.test(text)) {
+    if (/\/__editor\/|(?:\+82[ -]?10|010)[ -]\d{4}[ -]\d{4}|github\.com\/[^/\s"']+\/mudflat\b|greetinghr\.com\/\w+\/o\//i.test(text)) {
       throw Error('Private contact, repository or application link in ' + file);
     }
   }
 }
 
 // Executed in the rendered page, after web fonts have loaded.
-function inspect(isCard) {
+function inspect({ isCard, name }) {
   const one = selector => document.querySelector(selector);
   const style = selector => getComputedStyle(one(selector));
   const failures = [];
   function check(ok, message) { if (!ok) failures.push(message); }
   check(document.documentElement.scrollWidth <= innerWidth, 'horizontal overflow');
   check(document.documentElement.lang === 'ko', 'missing Korean language');
-  check(document.querySelectorAll('h1').length === 1 && one('h1').innerText.includes('김건'), 'missing name');
+  check(document.querySelectorAll('h1').length === 1 && one('h1').innerText.includes(name), 'missing name');
   check(style('h1').fontFamily.includes('Noto Sans KR') &&
     [...document.fonts].some(font => font.family.includes('Noto Sans KR') && font.status === 'loaded'),
     'Noto Sans KR not loaded');
@@ -96,7 +98,7 @@ export async function checkDesign(dir) {
           document.body.getBoundingClientRect();
           await document.fonts.ready;
         });
-        const { failures, sizes } = await page.evaluate(inspect, path === '/card/');
+        const { failures, sizes } = await page.evaluate(inspect, { isCard: path === '/card/', name: content.profile.name });
         if (sizes && (width === 566 || width === 634)) {
           sizes.forEach((size, i) => {
             if (Math.abs(size - previous[i]) > 2) {

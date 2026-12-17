@@ -1,9 +1,9 @@
+import content from '../data/content.json';
 import { portfolioData } from '../data/portfolioData';
 
 export const job = import.meta.env.RESUME_JOB ?? '';
 export const paper = '/apply/research/ICROS-2026-WP-1.pdf';
-export const paperTitle = 'Robot Control System 웹 기반 실시간 로봇 모니터링 및 제어에 관한 연구';
-export const unityTitle = 'RosSharp을 이용한 ROS와 Unity의 유기적 연동에 관한 연구';
+export const { paperTitle, unityTitle } = content.research;
 export const email = portfolioData.profile.email;
 export const motivation = import.meta.env.RESUME_MOTIVATION ?? '';
 

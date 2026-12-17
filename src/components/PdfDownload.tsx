@@ -1,3 +1,4 @@
+import content from '../data/content.json';
 import { useState, type RefObject } from 'react';
 
 export function saveFile(file: Blob, name: string) {
@@ -29,7 +30,7 @@ export function PdfDownload({ source, kind }: {
       const snapshot = source.current.cloneNode(true) as HTMLElement;
       const { exportPdf } = await import('../export/exportPdf');
       const pdf = await exportPdf(snapshot, kind);
-      saveFile(pdf, '김건_' + label + '.pdf');
+      saveFile(pdf, content.profile.name + '_' + label + '.pdf');
       setStatus('idle');
     } catch (error) {
       console.error('PDF export failed', error);

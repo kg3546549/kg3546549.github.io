@@ -1,8 +1,9 @@
+import content from '../content.json';
 import { Project } from '../../types/portfolio';
 
 export const networkPacketAnalyzer: Project = {
-  title: "단말 통신 로그·패킷 분석 도구",
-  description: "리더기와 관리 서버 사이에 오가는 패킷을 날짜와 프로토콜별로 필터링하고, 요청과 응답을 비교해 통신 장애가 발생한 구간을 찾는 도구를 개발했습니다.",
+  title: content.projects.packets.title,
+  description: content.projects.packets.description,
   techStack: [
     "TShark",
     "Flutter",
@@ -11,7 +12,7 @@ export const networkPacketAnalyzer: Project = {
     "TypeScript",
     "React.js"
   ],
-  duration: "2022.06",
+  duration: content.projects.packets.duration,
   github: "",
   image: "/images/ToyProject/packet-analyzer/main.png",
   content: `### 개요
@@ -33,11 +34,6 @@ export const networkPacketAnalyzer: Project = {
 - 필드 이슈 재현과 원인 분석 보조
 - 단말-서버 간 전문 흐름 검증
 - 운영 중 장애 대응 속도 개선`,
-  highlights: [
-    "단말 통신 패킷 복호화 및 로그 분석 도구 개발",
-    "출입/근태/식당 시스템 장애 분석을 위한 프로토콜 시각화 지원",
-    "Flutter 기반 V1에서 Electron 기반 V2로 재구현",
-    "실시간 로그 모니터링과 이상 로그 탐지 기능 구현"
-  ],
+  highlights: content.projects.packets.highlights,
   type: "toy"
 };
