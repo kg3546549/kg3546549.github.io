@@ -1,10 +1,92 @@
-// Shared by the form and the local file writer. Media, anchors and application data are not editable.
+// Validate the same shapes before previewing, saving and publishing.
+export const templates = [
+  {
+    "key": "chatbot",
+    "group": "업무",
+    "drawing": "chatbot",
+    "thumbnail": "",
+    "detail": ""
+  },
+  {
+    "key": "readers",
+    "group": "업무",
+    "drawing": "contactless",
+    "thumbnail": "",
+    "detail": ""
+  },
+  {
+    "key": "embedded",
+    "group": "업무",
+    "drawing": "controller",
+    "thumbnail": "",
+    "detail": ""
+  },
+  {
+    "key": "mudflat",
+    "group": "소프트웨어",
+    "drawing": "mudflat",
+    "thumbnail": "",
+    "detail": ""
+  },
+  {
+    "key": "packets",
+    "group": "소프트웨어",
+    "drawing": "packets",
+    "thumbnail": "",
+    "detail": ""
+  },
+  {
+    "key": "rcs",
+    "group": "로보틱스",
+    "drawing": "rover",
+    "thumbnail": "",
+    "detail": ""
+  },
+  {
+    "key": "slam",
+    "group": "로보틱스",
+    "drawing": "navigation",
+    "thumbnail": "",
+    "detail": ""
+  }
+];
+export const groups = ['업무','소프트웨어','로보틱스'];
+export const drawings = {chatbot:'챗봇', firmware:'업데이트',contactless:'RF카드',kiosk:'키오스크',
+  'face-reader':'얼굴 리더','finger-reader':'지문 리더',controller:'제어장치',rover:'이동 로봇',
+  navigation:'자율주행',kernel:'시스템',mudflat:'갯벌',uid:'변환기',packets:'패킷',pixels:'이미지',cloud:'클라우드'};
+export const customBody = { title: '', summary: '', duration: '', description: '', highlights: [''], link: '' };
+export function isImage(value) {
+  return typeof value === 'string' && (!value || (value.length < 520000 &&
+    /^data:image\/webp;base64,UklGR[A-Za-z\d+/]+=*$/.test(value) && atobHeader(value)));
+}
+function atobHeader(value) {
+  try { return atob(value.slice(23, 47)).slice(8, 12) === 'WEBP'; } catch { return false; }
+}
 export const movable = new Set(['career', 'education', 'military', 'awards', 'activities', 'languages', 'projects', 'highlights', 'implementation']);
 export function validate(data, template) {
   const issues = [];
   function issue(path, message) { issues.push({ path, message }); }
   function walk(value, original, path) {
     const key = path.split('.').at(-1);
+    if (path === 'catalog') {
+      if (!Array.isArray(value) || value.length > 60) return issue(path,'프로젝트는 최대 60개까지 등록할 수 있습니다.');
+      const keys = new Set();
+      for (const [i, row] of value.entries()) {
+        const p = path + '.' + i;
+        const custom = /^new-[a-f0-9]{16}$/.test(row?.key);
+        if (!row || typeof row.key !== 'string' || keys.has(row.key) || (!custom && !templates.some(t=>t.key===row.key))
+          || !groups.includes(row.group) || typeof row.drawing !== 'string' || !Object.hasOwn(drawings,row.drawing)
+          || !isImage(row.thumbnail) || !isImage(row.detail) || Object.keys(row).length !== (custom ? 6 : 5))
+          return issue(p,'프로젝트 구성이나 이미지를 확인해 주세요.');
+        keys.add(row.key);
+        if (custom) walk(row.body, customBody, p + '.body');
+      }
+      return;
+    }
+    if (path.startsWith('media.')) {
+      if (!isImage(value)) issue(path, '이미지 형식을 확인해 주세요.');
+      return;
+    }
     if (typeof original === 'string') {
       if (typeof value !== 'string') return issue(path, '문자열만 입력할 수 있습니다.');
       const optional = ['link','youtubeLink','chatbot'].includes(key) || /^languages\.\d+\.description$/.test(path);
@@ -36,5 +118,6 @@ export function validate(data, template) {
     for (const [k, v] of Object.entries(original)) walk(value[k], v, path ? path + '.' + k : k);
   }
   walk(data, template, '');
+  if (JSON.stringify(data).length > 12000000) issue('catalog','이미지 총 용량이 큽니다. 일부 사진을 줄여 주세요.');
   return issues;
 }

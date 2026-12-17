@@ -1,5 +1,6 @@
 import content from '../data/content.json';
 import type { ReactNode } from 'react';
+import { catalog } from '../data/projectPresentation';
 import { portfolioData } from '../data/portfolioData';
 
 const { chatbot } = content.projects;
@@ -21,7 +22,7 @@ export function Career() {
     {career.map(({ company, duration, position, description, projects }, index) =>
       <Row key={index} label={duration}>
         <h3>{company} <span>{position}</span></h3>
-        {content.career[index].chatbot && <div className="recent-service">
+        {catalog.some(entry => entry.key === 'chatbot') && content.career[index].chatbot && <div className="recent-service">
           <a href="#chatbot">{chatbot.duration}　{chatbot.title} ↘</a>
           <p>{content.career[index].chatbot}</p>
         </div>}

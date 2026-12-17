@@ -1,4 +1,5 @@
-import { copyFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { writeFileSync, copyFileSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import content from '../src/data/content.json';
@@ -10,7 +11,7 @@ const assets = [
   'images/ToyProject/robot-monitoring-system/corridor-scan.jpg',
   'images/ToyProject/robot-monitoring-system/final-map.jpg',
   'images/ToyProject/ros-slam-navigation/slam.webp',
-  ...projectExports.s1Readers.readers.map(reader => reader.photo.src.slice(1)),
+  ...projectExports.s1Readers.readers.filter(reader => reader.photo.src.startsWith('/')).map(reader => reader.photo.src.slice(1)),
   'apply/demos/rcs.mp4', 'apply/demos/slam.mp4',
   'apply/research/ICROS-2026-WP-1.pdf',
   'apply/research/rossharp-fig-1.jpg', 'apply/research/rossharp-fig-2.jpg',
@@ -30,6 +31,14 @@ export function fillMetadata(html: string, origin: string) {
 
 // Only publish display fields. The application editor and private contact details stay local.
 export function publicBuild(origin: string): Plugin {
+  const pictures = new Map<string, Buffer>();
+  function extract(_key: string, value: unknown) {
+    if (typeof value !== 'string' || !value.startsWith('data:image/webp;base64,')) return value;
+    const bytes = Buffer.from(value.slice(23), 'base64');
+    const file = 'media/' + createHash('sha256').update(bytes).digest('hex') + '.webp';
+    pictures.set(file, bytes);
+    return '/' + file;
+  }
   const { profile, career, languages, education, military, achievements, activities, projects } = portfolioData;
   const { name, email, title, github, avatar } = profile;
   const data = { about: { introduction: portfolioData.about.introduction }, profile: { name, email, title, github, avatar }, career, languages, education, military,
@@ -48,16 +57,22 @@ export function publicBuild(origin: string): Plugin {
     name: 'public-portfolio',
     enforce: 'pre',
     transformIndexHtml: { order: 'pre', handler: (html, context) =>
-      fillMetadata(context.path === '/card/index.html' ? html : readFileSync('site/index.html', 'utf8'), origin) },
+      fillMetadata(['/p/index.html','/card/index.html'].includes(context.path) ? html : readFileSync('site/index.html', 'utf8'), origin) },
     load(id) {
+      if (id.endsWith('/src/data/content.json')) return JSON.stringify(content, extract);
       if (id.endsWith('/src/data/projects/index.ts')) {
-        return entries.map(({ key, props }) => 'export const ' + key + '=' + JSON.stringify(props) + ';').join('\n');
+        return entries.map(({ key, props }) => 'export const ' + key + '=' + JSON.stringify(props, extract) + ';').join('\n');
       }
       if (id.endsWith('/src/data/portfolioData.ts')) {
         return 'import {' + names + '} from "./projects";export const portfolioData={...' + JSON.stringify(data) + ', projects:[' + names + ']};';
       }
     },
     writeBundle({ dir }) {
+      for (const [file, bytes] of pictures) {
+        const target = resolve(dir!, file);
+        mkdirSync(dirname(target), { recursive: true });
+        writeFileSync(target, bytes);
+      }
       const brand = readdirSync('public/brand').filter(file => /\.(png|svg)$/.test(file)).map(file => 'brand/' + file);
       for (const file of [...assets, ...brand]) {
         const target = resolve(dir!, file);

@@ -1,3 +1,6 @@
+import { createDecipheriv, generateKeyPairSync } from 'node:crypto';
+import { records } from './records.mjs';
+import { authenticated, digest } from '../site/share-protocol.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -105,4 +108,57 @@ test('commit only the content file and retry a failed push without another commi
   writeFileSync(join(folder,'unrelated.txt'), 'do not publish');
   run('add','unrelated.txt');
   await assert.rejects(publish(valid, git), /다른 변경/);
+});
+
+test('add, reorder and remove projects without fixing the catalog length', t => {
+  const {store} = fixture(t);
+  const state = store.current();
+  const item = {key:'new-0011223344556677',group:'업무',drawing:'controller',thumbnail:'',detail:'',
+    body:{title:'Test',summary:'Summary',description:'Description',duration:'2026',highlights:['item'],link:''}};
+  state.content.catalog = [item,...state.content.catalog.slice(1).reverse()];
+  const saved = store.save(state.content,state.revision);
+  assert.deepEqual(saved.content.catalog[0],item);
+  assert.deepEqual(validate({...saved.content,catalog:[]},initial),[]);
+  assert.ok(validate({...saved.content,catalog:[item,item]},initial).length);
+  assert.ok(validate({...saved.content,catalog:[{...item,thumbnail:'data:text/html;base64,AAAA'}]},initial).length);
+  assert.ok(validate({...saved.content,catalog:[{...item,drawing:'__proto__'}]},initial).length);
+});
+
+test('links use a separate key and only encrypt rendered data, including a multi-part PDF', async t => {
+  const {folder} = fixture(t);
+  const {privateKey,publicKey} = generateKeyPairSync('ed25519');
+  const key = join(folder,'signing.pem');
+  writeFileSync(key,privateKey.export({type:'pkcs8',format:'pem'}));
+  const chunks = new Map();
+  const manage = records(folder,async (url,{method,headers,body})=>{
+    const part = new URL(url).searchParams.get('part');
+    const hash = headers.Authorization.slice(7);
+    assert.ok(authenticated(publicKey,method,hash,part,headers['X-Issued'],body || Buffer.alloc(0),headers['X-Proof']));
+    assert.ok(!authenticated(publicKey,method,hash,part,'0',Buffer.alloc(0),headers['X-Proof']));
+    if (method === 'PUT') chunks.set(Number(part),body); else chunks.clear();
+    return {status:204};
+  }, key);
+  const bytes = Buffer.concat([Buffer.from('%PDF-'), Buffer.alloc(3100000)]);
+  const tree = ['p',{},['selected']];
+  const [item] = await manage({action:'create',company:'private company',role:'private role',titles:['local title'],tree,pdf:bytes.toString('base64')});
+  assert.equal(item.link,'');
+  const id = item.id;
+  const [shared] = await manage({action:'share',id});
+  assert.equal(shared.link.includes(id),false);
+  const secret = Buffer.from(new URL(shared.link).hash.slice(1),'base64url');
+  assert.equal(secret.length,32);
+  const pack = Buffer.concat([chunks.get(0),chunks.get(1)]);
+  assert.equal(pack[0],2);
+  const decrypt = createDecipheriv('aes-256-gcm',secret,pack.subarray(1,13));
+  decrypt.setAuthTag(pack.subarray(-16));
+  const clear = Buffer.concat([decrypt.update(pack.subarray(13,-16)),decrypt.final()]);
+  const end = clear.readUInt32BE()+4;
+  assert.deepEqual(JSON.parse(clear.subarray(4,end)),tree);
+  assert.equal(digest(clear.subarray(end)),digest(bytes));
+  assert.ok(!clear.includes(id) && !clear.includes('private company') && !clear.includes('private role'));
+  await assert.rejects(manage({action:'remove',id}));
+  await manage({action:'revoke',id});
+  assert.equal(chunks.size,0);
+  assert.equal((await manage({action:'download',id})).pdf,bytes.toString('base64'));
+  assert.deepEqual(await manage({action:'remove',id}),[]);
 });

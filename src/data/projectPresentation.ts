@@ -5,21 +5,40 @@ import {
 } from './projects';
 import type { Project } from '../types/portfolio';
 
-const summaries = new Map<Project, string>([
-  [fieldChatbot, content.projects.chatbot.summary],
-  [s1Readers, content.projects.readers.summary],
-  [accessControllerPlatform, content.projects.embedded.summary],
-  [mudflatSafety, content.projects.mudflat.summary],
-  [networkPacketAnalyzer, content.projects.packets.summary],
-  [robotWebService, content.projects.rcs.summary],
-  [ros_slam_navigation, content.projects.slam.summary],
-]);
+const templates: Record<string, Project> = {
+  chatbot: fieldChatbot, readers: s1Readers, embedded: accessControllerPlatform, mudflat: mudflatSafety,
+  packets: networkPacketAnalyzer, rcs: robotWebService, slam: ros_slam_navigation,
+};
+
+type Entry = {
+  key: string; group: string; drawing: string; thumbnail: string; detail: string;
+  body?: { title: string; duration: string; summary: string; description: string; highlights: string[]; link: string };
+};
+const groups = ['업무', '소프트웨어', '로보틱스'];
+const meta = new Map<Project, Entry>();
+export const catalog = (content.catalog as Entry[]).slice()
+  .sort((a,b) => groups.indexOf(a.group) - groups.indexOf(b.group))
+  .map(entry => {
+    const project: Project = entry.body
+      ? { ...entry.body, image: entry.detail, type: entry.group === '업무' ? 'project' : 'toy', techStack: [] }
+      : templates[entry.key];
+    meta.set(project, entry);
+    return { ...entry, project };
+  });
+export const displayProjects = catalog.map(({ project, group }) => {
+  const type = group === '업무' ? 'project' : 'toy';
+  if (project.type === type) return project;
+  const copy: Project = { ...project, type };
+  meta.set(copy, meta.get(project)!);
+  return copy;
+});
 
 export function projectSummary(project: Project) {
-  return summaries.get(project) ?? project.highlights[0] ?? project.description;
+  const entry = meta.get(project);
+  return entry?.body?.summary ?? content.projects[entry?.key as keyof typeof content.projects]?.summary
+    ?? project.highlights[0] ?? project.description;
 }
 
 export function projectGroup(project: Project) {
-  if (project.type === 'project') return '업무';
-  return project === robotWebService || project === ros_slam_navigation ? '로보틱스' : '소프트웨어';
+  return meta.get(project)?.group ?? (project.type === 'project' ? '업무' : '소프트웨어');
 }

@@ -1,0 +1,7 @@
+.apply.published { --rail:#013b90; --accent:#006ec8; --point:#f8302a; }
+body > [role=status] { max-width:33rem; margin:20vh auto; padding:24px; font:500 17px/1.7 var(--kr); color:var(--ink); word-break:keep-all; }
+.apply .copy-download { display:inline-block; font:650 15px/1.5 var(--kr); color:var(--rail); margin-top:24px; padding-bottom:3px; border-bottom:1px solid currentColor; }
+[data-submission] .apply .project-row button { pointer-events:auto; }
+.portfolio-web .project-video { padding:0; }
+.portfolio-web .project-row { grid-template-columns:4% minmax(60px,13%) minmax(0,1fr); }
+@media (max-width:550px) { .portfolio-web .project-row { grid-template-columns:58px minmax(0,1fr); } .portfolio-web .work-no {display:none;} }

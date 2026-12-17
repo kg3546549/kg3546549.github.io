@@ -6,7 +6,8 @@ import { lazy, Suspense, useState } from 'react';
 import { Projects } from './components/Projects';
 import { portfolioData } from './data/portfolioData';
 
-const { profile, projects, thankYou } = portfolioData;
+import { displayProjects as projects } from './data/projectPresentation';
+const { profile, thankYou } = portfolioData;
 const ApplicationExport = lazy(() => import('./components/ApplicationExport'));
 
 function ExportButton() {

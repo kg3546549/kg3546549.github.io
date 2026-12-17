@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import react from '@vitejs/plugin-react';
+import { records, CopyError } from './records.mjs';
 import { validate } from './rules.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -95,7 +96,7 @@ async function git(...args) {
   return result.stdout.trim();
 }
 
-export function editorApi(store, origin, publishContent) {
+export function editorApi(store, origin, publishContent, copies = records()) {
   const token = randomUUID();
   let busy = false;
   return async (req, res, next) => {
@@ -105,7 +106,11 @@ export function editorApi(store, origin, publishContent) {
     const send = (status, data) => { res.statusCode = status; res.end(JSON.stringify(data)); };
     if (req.headers.host !== new URL(origin).host || (req.headers.origin && req.headers.origin !== origin) ||
       (req.headers['sec-fetch-site'] && req.headers['sec-fetch-site'] !== 'same-origin')) return send(403, {});
-    if (req.method === 'GET' && req.url === '/__editor/content') return send(200, { ...store.current(), token });
+    if (req.method === 'GET' && req.url === '/__editor/content') {
+      const state = store.current();
+      const {catalog,media,...old} = state.content;
+      return send(200,{...state, token, legacyRevision:hash(JSON.stringify(old,null,2)+'\n')});
+    }
     if (req.method !== 'POST' || req.headers.origin !== origin || req.headers['x-editor'] !== token ||
       req.headers['content-type'] !== 'application/json') return send(403, {});
     if (busy) return send(409, { error: '다른 작업이 진행 중입니다.' });
@@ -115,10 +120,12 @@ export function editorApi(store, origin, publishContent) {
       let length = 0;
       for await (const chunk of req) {
         length += chunk.length;
-        requireState(length < 400000, '파일 크기를 확인해 주세요.');
+        requireState(length < (req.url === '/__editor/copies' ? 49000000 : 12800000), '파일 크기를 확인해 주세요.');
         chunks.push(chunk);
       }
-      const { content, revision } = JSON.parse(Buffer.concat(chunks).toString());
+      const body = JSON.parse(Buffer.concat(chunks).toString());
+      if (req.url === '/__editor/copies') return send(200, await copies(body));
+      const { content, revision } = body;
       if (req.url === '/__editor/save') return send(200, store.save(content, revision));
       if (req.url === '/__editor/previous') return send(200, { content: store.previous() });
       if (req.url === '/__editor/publish') {
@@ -128,16 +135,16 @@ export function editorApi(store, origin, publishContent) {
       }
       send(404, {});
     } catch (e) {
-      const message = req.url === '/__editor/publish'
+      const message = req.url === '/__editor/copies' ? '제출본 작업을 완료하지 못했습니다. PC의 저장 폴더와 인터넷 연결을 확인하세요.' : req.url === '/__editor/publish'
         ? 'GitHub 게시를 마치지 못했습니다. 로컬 파일은 유지됩니다. Git 로그인과 저장소 상태를 확인한 뒤 다시 시도하세요.'
         : '저장할 수 없습니다. 파일 상태와 입력값을 확인해 주세요.';
-      send(409, { error: e instanceof EditorError ? e.message : message });
+      send(409, { error: e instanceof EditorError || e instanceof CopyError ? e.message : message });
     } finally { busy = false; }
   };
 }
 
 if (import.meta.main) {
-  const port = 35478;
+  const port = 35480;
   const origin = 'http://127.0.0.1:' + port;
   const api = editorApi(contentStore(root), origin, check => publish(check, git));
   const server = await createServer({

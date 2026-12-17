@@ -40,7 +40,7 @@ function CardPage() {
       <div className="card-frame" ref={card}>
         <article className="business-card" aria-label={name + ' 명함'}>
           <header className="card-identity">
-            <img src={'/' + avatar} width="176" height="176" alt="" />
+            <img src={content.media.portrait || '/' + avatar} width="176" height="176" alt="" />
             <div><h1>{name}</h1><span lang="en">{content.profile.englishName}</span></div>
           </header>
           <div className="card-body">

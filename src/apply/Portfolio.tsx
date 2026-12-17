@@ -7,10 +7,7 @@ import { artwork, type DrawingName } from './projectArt';
 import { playDrawing } from './projectMotion';
 import './projectArt.css';
 import { portfolioData } from '../data/portfolioData';
-import {
-  fieldChatbot, s1Readers, accessControllerPlatform, mudflatSafety, networkPacketAnalyzer,
-  robotWebService, ros_slam_navigation,
-} from '../data/projects';
+import { fieldChatbot } from '../data/projects';
 import type { Project } from '../types/portfolio';
 import { ReaderDetails } from '../components/ReaderDetails';
 import { PdfDownload } from '../components/PdfDownload';
@@ -18,35 +15,27 @@ import { ProjectImplementation } from '../components/ProjectImplementation';
 import { pageNo, paper, paperTitle, unityTitle } from './content';
 import { ProjectVideo } from '../components/ProjectVideo';
 import { ProjectStory } from './Documents';
-import { projectGroup, projectSummary } from '../data/projectPresentation';
+import { catalog, projectGroup, projectSummary } from '../data/projectPresentation';
 import { Career, Credentials } from './ResumeSections';
 
 const { profile } = portfolioData;
 const { chatbot } = content.projects;
+const submission = document.documentElement.hasAttribute('data-submission');
+const includePapers = !document.documentElement.hasAttribute('data-no-papers');
 const sections = [
   ['intro', '소개'], ['career', '경력사항'], ['projects', '프로젝트'],
   ['research', '연구 논문'], ['education', '학력·병역'], ['awards', '수상사항'],
   ['languages', '어학'], ['activities', '외부활동'],
-];
-// Preserve shared anchors independently of the list order and active filter.
-const cases = new Map<Project, { id: string; drawing: DrawingName; page?: number }>([
-  [fieldChatbot, { id: 'chatbot', drawing: 'chatbot' }],
-  [s1Readers, { id: 's1-readers', drawing: 'contactless' }],
-  [accessControllerPlatform, { id: 'embedded', drawing: 'controller', page: 1 }],
-  [robotWebService, { id: 'rcs', drawing: 'rover', page: 2 }],
-  [ros_slam_navigation, { id: 'slam', drawing: 'navigation', page: 3 }],
-  [mudflatSafety, { id: 'mudflat', drawing: 'mudflat' }],
-  [networkPacketAnalyzer, { id: 'project-12', drawing: 'packets' }],
-]);
-
-const projects = portfolioData.projects.map(project => {
-  const entry = cases.get(project);
-  if (!entry) throw new Error('Missing project drawing for ' + project.title);
-  const { id, drawing, page } = entry;
-  // Static, locally drawn paths only. Keep the SVG nodes stable when focus or filters change.
-  const icon = <svg viewBox="0 0 160 128" className="work-drawing isodraw" data-drawing={drawing}
+].filter(([id]) => id !== 'research' || includePapers);
+const anchors: Record<string, string> = { readers: 's1-readers', packets: 'project-12' };
+const stories: Record<string, number> = { embedded: 1, rcs: 2, slam: 3 };
+const projects = catalog.map(({ key, project, group, drawing: art, thumbnail, detail }) => {
+  const id = anchors[key] || key;
+  const page = stories[key];
+  const drawing = art as DrawingName;
+  const icon = thumbnail ? <img className="project-photo" src={thumbnail} alt="" /> : <svg viewBox="0 0 160 128" className="work-drawing isodraw" data-drawing={drawing}
     aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: artwork[drawing] }} />;
-  return { id, project, page, icon };
+  return { id, project, page, icon, group, detail };
 });
 
 function playInRow(row: Element) {
@@ -80,7 +69,7 @@ function Profile({ address, active, openDocuments }: { address: string; active: 
   return <aside className="profile-panel">
     <div className="profile-card">
       <a className="person" href="#intro">
-        <img src={'/' + profile.avatar} alt="" width="108" height="108" />
+        <img src={content.media.portrait || '/' + profile.avatar} alt="" width="108" height="108" />
         <div><strong>{profile.name}</strong><span lang="en">{content.profile.englishName}</span></div>
       </a>
       {openDocuments && <Button size="sm" className="compact-pdf" label="이력서 PDF" icon={<FileIcon />} onClick={openDocuments} />}
@@ -103,7 +92,7 @@ function Profile({ address, active, openDocuments }: { address: string; active: 
   </aside>;
 }
 
-function ProjectDetail({ project }: { project: Project }) {
+function ProjectDetail({ project, detail }: { project: Project; detail: string }) {
   if (project.readers) return <ReaderDetails readers={project.readers} />;
   if (project === fieldChatbot) return <div className="web-story">
     <div className="story-facts">
@@ -118,10 +107,11 @@ function ProjectDetail({ project }: { project: Project }) {
         <div className="case-note" key={heading}><h3>{heading}</h3><p>{body}</p></div>)}
     </div>
   </div>;
-  const image = project.previewImage || project.printImage || project.image;
+  const image = detail || project.previewImage || project.printImage;
   return <div className="web-story">
     <div className="story-facts">
       <strong>{project.duration}</strong>
+      {project.link && <a href={project.link} target="_blank" rel="noreferrer">관련 자료 보기 ↗</a>}
       {project.github && <a href={project.github} target="_blank" rel="noreferrer">GitHub에서 보기 ↗</a>}
     </div>
     <div className="story-content">
@@ -143,7 +133,7 @@ function projectForAnchor(id: string) {
 
 function ProjectList({ reduced }: { reduced: boolean }) {
   const [filter, setFilter] = useState(0);
-  const [expanded, setExpanded] = useState(() => projectForAnchor(location.hash.slice(1))?.id ?? 'chatbot');
+  const [expanded, setExpanded] = useState(() => projectForAnchor(location.hash.slice(1))?.id ?? projects[0]?.id ?? '');
   const list = useRef<HTMLDivElement>(null);
   const tabs = useRef<HTMLDivElement>(null);
 
@@ -158,7 +148,7 @@ function ProjectList({ reduced }: { reduced: boolean }) {
       } else if (id === 'research' || id === 'unity') {
         setFilter(value => value === 1 ? 2 : value);
         requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: 'instant' }));
-      } else if (id === 'projects') { setFilter(0); setExpanded('chatbot'); }
+      } else if (id === 'projects') { setFilter(0); setExpanded(projects[0]?.id ?? ''); }
     }
     window.addEventListener('hashchange', revealHash);
     return () => window.removeEventListener('hashchange', revealHash);
@@ -207,25 +197,26 @@ function ProjectList({ reduced }: { reduced: boolean }) {
       <div ref={tabs} className="work-filters" role="group" aria-label="프로젝트 분야">
         {filters.map(({ label, type }, i) => <button key={label} aria-pressed={i === filter} onClick={() => {
           if (i === filter) return;
-          setExpanded(i === 2 ? '' : 'chatbot');
+          setExpanded(i === 2 ? '' : projects.find(p => i === 0 || p.group === '업무')?.id ?? '');
           setFilter(i);
           history.replaceState(null, '', '#projects');
           document.getElementById('projects')?.scrollIntoView({ behavior: 'instant' });
-        }}>{label} {projects.filter(entry => type === 'all' || entry.project.type === type).length}</button>)}
+        }}>{label} {projects.filter(entry => type === 'all' || (entry.group === '업무') === (type === 'project')).length}</button>)}
         <i aria-hidden="true" />
       </div>
     </div>
     <div ref={list}>
       {(['업무', '소프트웨어', '로보틱스'] as const).map(group => {
+        if (!projects.some(p => p.group === group) && !(group === '로보틱스' && includePapers)) return null;
         const personal = group !== '업무';
         const hidden = filter !== 0 && (filter === 1) === personal;
         return <div key={group} hidden={hidden} className="work-group">
           {group === '업무' && <h3 className="project-group">업무 프로젝트</h3>}
-          {group === '소프트웨어' && <h3 className="project-group">개인 프로젝트</h3>}
+          {personal && group === (projects.some(p => p.group === '소프트웨어') ? '소프트웨어' : '로보틱스') && <h3 className="project-group">개인 프로젝트</h3>}
           {personal && <h4 className="work-category">{group}</h4>}
-          {!hidden && projects.map(({ id, project, page, icon }, i) => {
+          {!hidden && projects.map(({ id, project, page, icon, detail }, i) => {
             if (projectGroup(project) !== group) return null;
-            const open = expanded === id;
+            const open = submission || expanded === id;
             return <article key={id} id={id} className="work-item">
               <div className="project-row"
                 onPointerEnter={event => { if (!reduced && event.pointerType === 'mouse') playInRow(event.currentTarget); }}
@@ -242,11 +233,13 @@ function ProjectList({ reduced }: { reduced: boolean }) {
                 <span aria-hidden="true" className="expand-glyph" />
               </div>
               <div id={id + '-story'} hidden={!open}>
-                {open && (page ? <ProjectStory index={page} /> : <ProjectDetail project={project} />)}
+                {open && (page ? <ProjectStory index={page} /> : <ProjectDetail project={project} detail={detail} />)}
+                {open && detail && (page || project.readers || project === fieldChatbot) &&
+                  <figure className="extra-photo"><img src={detail} alt={project.title} /></figure>}
               </div>
             </article>;
           })}
-          {group === '로보틱스' && <Research />}
+          {group === '로보틱스' && includePapers && <Research />}
         </div>;
       })}
     </div>
@@ -303,8 +296,9 @@ function Research() {
 export function Portfolio({ address, openDocuments }: { address: string; openDocuments?: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState('intro');
-  const reduced = useSyncExternalStore(watchMotion, () => matchMedia(motionQuery).matches);
+  const prefersReduced = useSyncExternalStore(watchMotion, () => matchMedia(motionQuery).matches);
 
+  const reduced = submission || prefersReduced;
   useLayoutEffect(() => {
     const hash = location.hash.slice(1);
     // Restore a section after the browser's own history scroll and font layout.
@@ -368,7 +362,7 @@ export function Portfolio({ address, openDocuments }: { address: string; openDoc
             </dl>
             <div className="intro-actions">
               <a className="intro-link" href="#projects">프로젝트 보기 <Icon icon="arrowDown" /></a>
-              <a className="intro-link" href="#research">연구 논문 보기 <Icon icon="arrowDown" /></a>
+              {includePapers && <a className="intro-link" href="#research">연구 논문 보기 <Icon icon="arrowDown" /></a>}
               <a className="intro-link" href="/card/">명함 보기 <Icon icon="externalLink" size="sm" /></a>
               <PdfDownload source={root} kind="portfolio" />
             </div>

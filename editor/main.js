@@ -1,5 +1,7 @@
 import '@fontsource-variable/noto-sans-kr';
 import './style.css';
+import { projectEditor } from './catalog.js';
+import { submissions } from './submissions.js';
 import { movable, validate } from './rules.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -7,8 +9,8 @@ const clone = structuredClone;
 const json = JSON.stringify;
 const groups = [
   ['기본 정보', [['profile', '프로필 · 명함', 'intro'], ['intro', '자기소개'], ['career', '경력사항']]],
-  ['업무 프로젝트', [['projects.chatbot', 'AI 챗봇', 'chatbot'], ['projects.readers', '에스원 카드리더', 's1-readers'], ['projects.embedded', '출입·방범 제어장치', 'embedded']]],
-  ['개인 프로젝트', [['projects.mudflat', '갯벌 안전시설물', 'mudflat'], ['projects.packets', '패킷 분석 도구', 'project-12'], ['projects.rcs', '로봇 원격 제어', 'rcs'], ['projects.slam', 'SLAM · 자율주행', 'slam'], ['research', '연구 논문']]],
+  ['포트폴리오', [['catalog','프로젝트 관리','projects'], ['research', '연구 논문']]],
+  ['지원 관리', [['submissions','회사별 제출본','intro']]],
   ['이력', [['education', '학력'], ['military', '병역', 'education'], ['awards', '수상사항'], ['languages', '어학'], ['activities', '외부활동']]],
 ];
 const sections = groups.flatMap(([, sections]) => sections);
@@ -28,7 +30,9 @@ let section = 'profile', view = 'card', saved, draft, token, revision, busy = fa
 const draftKey = 'kg-portfolio-local-draft';
 const at = (obj, path) => path.split('.').reduce((v, key) => v[key], obj);
 const active = () => sections.find(([p]) => p === section);
-const differs = path => json(at(saved, path)) !== json(at(draft, path));
+const scope = path => path === 'catalog' ? ['catalog','projects'] : path === 'submissions' ? [] : [path];
+const mediaKeys = path => Object.keys(draft.media).filter(k => (k === 'portrait' ? 'profile' : k.startsWith('unity') ? 'research' : 'catalog') === path);
+const differs = path => scope(path).some(k => json(saved[k]) !== json(draft[k])) || mediaKeys(path).some(k=>draft.media[k] !== saved.media[k]);
 const dirty = () => sections.some(([p]) => differs(p));
 const button = (label, click) => {
   const el = document.createElement('button');
@@ -66,11 +70,14 @@ async function confirmAction(title, message, action) {
 }
 function preview(retainScroll = false) {
   clearTimeout(timer);
-  sessionStorage.setItem('preview-data', json(draft));
+  window.previewContent = section === 'submissions' ? copies.snapshot() : draft;
   const url = new URL('./preview.html', location.href);
   url.searchParams.set('t', Date.now());
-  if (view === 'card') url.searchParams.set('card', '1');
-  else url.hash = active()[2] || section;
+  if (section === 'submissions') {
+    url.searchParams.set('submission','1');
+    if (!copies.papers()) url.searchParams.set('no-papers','1');
+  } else if (view === 'card') url.searchParams.set('card', '1');
+  else url.hash = section === 'catalog' ? projects.anchor() : active()[2] || section;
   if (retainScroll && frame.contentWindow?.location.pathname === url.pathname)
     url.searchParams.set('scroll', frame.contentWindow.scrollY);
   frame.src = url.href;
@@ -78,25 +85,28 @@ function preview(retainScroll = false) {
 }
 function showView(next) { view = next; preview(); }
 window.addEventListener('message', e => {
-  if (e.origin === location.origin && e.source === frame.contentWindow && ['site','card'].includes(e.data?.view)) showView(e.data.view);
+  if (section !== 'submissions' && e.origin === location.origin && e.source === frame.contentWindow && ['site','card'].includes(e.data?.view)) showView(e.data.view);
 });
 function sync(message) {
   const changed = dirty();
   issues = validate(draft, saved);
-  $('#save').disabled = busy || !changed || !!issues.length;
-  $('#publish').disabled = busy || changed || !!issues.length;
+  const privateView = section === 'submissions';
+  for (const id of ['save','publish','revert']) $('#'+id).hidden = privateView;
+  $('.preview-bar [role=group]').hidden = privateView;
+  $('#save').disabled = privateView || busy || !changed || !!issues.length;
+  $('#publish').disabled = privateView || busy || changed || !!issues.length;
   $('#publish').title = changed ? '먼저 파일에 저장하세요.' : '저장한 내용을 공개 저장소와 운영 사이트에 반영합니다.';
   $('#revert').disabled = busy || !differs(section);
-  $('#state').textContent = message || (issues.length ? '입력 확인 필요' : changed ? '브라우저에 임시 저장됨' : '저장된 내용');
+  $('#state').textContent = message || (privateView ? '회사명과 직무는 PC에만 저장' : issues.length ? '입력 확인 필요' : changed ? '브라우저에 임시 저장됨' : '저장된 내용');
   for (const el of document.querySelectorAll('[data-section]')) el.classList.toggle('modified', differs(el.dataset.section));
   for (const el of document.querySelectorAll('[data-field]')) {
     const error = issues.find(i => i.path === el.dataset.field);
     el.setAttribute('aria-invalid', String(!!error));
     el.nextElementSibling.textContent = error?.message || '';
   }
-  if (issues.length && !issues.some(i => i.path.startsWith(section + '.'))) {
+  if (issues.length && !issues.some(i => scope(section).some(k=>i.path.startsWith(k + '.')))) {
     const target = sections.find(([p]) => issues[0].path.startsWith(p + '.'));
-    if (target) notice(target[1] + ' 항목의 입력값을 확인해 주세요.');
+    notice((target?.[1] || '프로젝트 관리') + ' · ' + issues[0].message);
   }
 }
 function change() {
@@ -107,6 +117,7 @@ function change() {
   } catch { notice('브라우저에 임시 저장할 수 없습니다. 파일에 저장해 주세요.'); }
   sync();
   clearTimeout(timer);
+  if (issues.length && !document.querySelector('[aria-invalid=true]')) notice(issues[0].message);
   if (!issues.length) timer = setTimeout(() => preview(true), 500);
 }
 function field(obj, key, path, caption) {
@@ -185,9 +196,14 @@ function fields(data, path) {
 }
 function renderFields() {
   $('#heading').textContent = active()[1];
-  $('#fields').replaceChildren(fields(at(draft, section), section));
+  const area = $('#fields');
+  if (section === 'catalog') area.replaceChildren(projects.render());
+  else if (section === 'submissions') area.replaceChildren(copies.render());
+  else area.replaceChildren(...projects.media(section), fields(at(draft, section), section));
 }
 function select(path) {
+  projects.reset();
+  if (path === 'submissions') copies.reset();
   section = path;
   $('#choose').value = path;
   for (const el of document.querySelectorAll('[data-section]')) el.setAttribute('aria-current', String(el.dataset.section === path));
@@ -210,6 +226,9 @@ async function perform(task, status) {
   catch (err) { notice(err.message); $('.workspace').scrollTop = 0; }
   finally { busy = false; $('main').inert = false; sync(); }
 }
+const ui = { element, button, fields, confirmAction, notice, change, renderFields, preview, getDraft:()=>draft };
+const projects = projectEditor(ui);
+const copies = submissions({...ui, request, frame, perform, valid:()=>!issues.length});
 async function init() {
   const result = await request('content');
   token = result.token;
@@ -217,6 +236,9 @@ async function init() {
   let recovered = false;
   try {
     const local = JSON.parse(localStorage.getItem(draftKey));
+    if (local && !local.draft.catalog && result.legacyRevision === local.revision) {
+      local.draft.catalog = clone(saved.catalog); local.draft.media = clone(saved.media); local.revision = revision;
+    }
     if (local && local.revision === revision && !validate(local.draft, saved).some(i => i.message.includes('구성'))) {
       draft = local.draft; recovered = true;
     }
@@ -246,10 +268,10 @@ async function init() {
   $('#fields').onsubmit = event => event.preventDefault();
   $('#revert').onclick = async () => {
     if (!await confirmAction('이 항목 되돌리기', active()[1] + ' 항목을 파일에 저장된 값으로 되돌립니다.', '되돌리기')) return;
-    const keys = section.split('.');
-    const key = keys.pop();
-    (keys.length ? at(draft, keys.join('.')) : draft)[key] = clone(at(saved, section));
-    renderFields(); change();
+    for (const k of scope(section)) draft[k] = clone(saved[k]);
+    for (const k of mediaKeys(section)) draft.media[k] = saved.media[k];
+    projects.reset();
+    renderFields(); change(); preview();
   };
   $('#save').onclick = () => perform(async () => {
     const result = await request('save', { content: draft });
@@ -280,6 +302,7 @@ async function init() {
     }, 'GitHub에 게시 중…');
   };
   select(section);
+  if (location.hash === '#submissions') select('submissions');
   if (recovered) notice('브라우저에 남아 있던 초안을 불러왔습니다.');
 }
 init().catch(() => notice('편집기 연결이 끊겼습니다. portfolio-editor.cmd를 실행하고 새로고침해 주세요.'));

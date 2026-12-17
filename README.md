@@ -4,9 +4,11 @@
 
 ## 내용 수정
 
-Windows에서는 [portfolio-editor.cmd](./portfolio-editor.cmd)를 더블클릭합니다. 또는 Node.js 24와 Git이 있는 환경에서 `npm ci` 후 `npm run editor`를 실행합니다. [로컬 편집기](http://127.0.0.1:35478/editor/)에서 문구를 고치고 오른쪽에서 실제 화면을 확인합니다.
+Windows에서는 [portfolio-editor.cmd](./portfolio-editor.cmd)를 더블클릭합니다. 또는 Node.js 24와 Git이 있는 환경에서 `npm ci` 후 `npm run editor`를 실행합니다. [로컬 편집기](http://127.0.0.1:35480/editor/)에서 문구를 고치고 오른쪽에서 실제 화면을 확인합니다.
 
 **파일에 저장**은 이 PC의 콘텐츠 파일만 바꿉니다. **GitHub에 게시**를 누르고 확인하면 저장소의 `master`에 콘텐츠 파일 하나를 푸시합니다. 이후 Vercel에서 자동 검사를 거쳐 운영 사이트에 반영합니다. 처음 게시할 때는 GitHub 로그인이 필요할 수 있습니다. [편집 및 복구 방법](./PORTFOLIO_GUIDE.md)을 참고하세요.
+
+**프로젝트 관리**에서 추가, 순서 변경, 삭제와 사진 교체를 할 수 있습니다. **회사별 제출본**에서 회사명과 직무를 기록하고, 제출할 프로젝트를 골라 PDF와 개별 웹 링크를 만듭니다. 제출본은 공개 사이트 게시와 별개입니다.
 
 ## 로컬 실행
 

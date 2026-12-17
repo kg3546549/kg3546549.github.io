@@ -8,7 +8,7 @@ export const cardReader: ReaderProduct = {
   id: 'project-03',
   title: content.projects.readers.products[0].title,
   photo: {
-    src: '/images/WorkProject/contactless-mobile-card-terminal/s1-card-reader.jpeg',
+    src: content.media.cardReader || '/images/WorkProject/contactless-mobile-card-terminal/s1-card-reader.jpeg',
     alt: '에스원 고급형 카드리더 제품군',
     model: '고급형 CDR-10010',
     manual: 'https://www.s1.co.kr/customer/manual/554',

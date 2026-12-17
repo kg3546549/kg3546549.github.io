@@ -84,3 +84,31 @@ dialog .actions { justify-content:flex-end; }
   .preview.wide { height:100dvh; }
   input,textarea { font-size:16px; }
 }
+[hidden] { display:none !important; }
+#fields { display:grid; gap:18px; }
+#fields > * { min-width:0; }
+.catalog h3,.copy-list h3 { color:var(--soft); font-size:13px; font-weight:600; padding:6px 0; }
+.catalog .record-head { gap:3px; border-bottom:1px solid var(--line); padding:7px 0; }
+.catalog button.edit-project { flex:1; text-align:left; padding:8px 2px; white-space:normal; font-size:15px; font-weight:600; }
+.catalog .record-head button:last-child { color:#87352f; }
+.photo,.check,.copy-actions { display:flex; align-items:center; gap:8px; }
+.photo { border-bottom:1px solid var(--line); padding:10px 0; font-size:14px; }
+.photo span { margin-right:auto; }
+.photo img { width:52px; height:48px; object-fit:contain; }
+.photo button,.copy-actions button,.back { padding:6px 9px; font-size:13px; }
+.back { justify-self:start; }
+.hint,.copy-list p,.check { font-size:14px; line-height:1.65; word-break:keep-all; overflow-wrap:anywhere; }
+.hint,.copy-list p { color:var(--soft); }
+.check { cursor:pointer; padding:5px 0; }
+.check input { width:17px; height:17px; flex-shrink:0; accent-color:var(--blue); }
+.copy-list article { padding:16px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.copy-list p { margin-top:5px; font-size:13px; }
+.copy-actions { flex-wrap:wrap; margin:10px 0; }
+.copy-list a { font-size:14px; }
+.copy-list details { margin-top:7px; font-size:13px; }
+.copy-list summary { cursor:pointer; }
+.copy-list input { margin-bottom:12px; font-size:14px; }
+.preview-bar:has([hidden])::before { content:"제출본 미리보기"; color:var(--blue); font-weight:600; font-size:14px; }
+#fields .check + .hint { margin-top:12px; }
+#fields strong + .hint { margin-top:8px; }
+.copy-list { scroll-margin-top:20px; }

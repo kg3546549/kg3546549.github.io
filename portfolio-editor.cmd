@@ -8,9 +8,9 @@ if not exist "node_modules\vite" (
   pause
   exit /b 1
 )
-node -e "fetch('http://127.0.0.1:35478/__editor/content').then(r=>r.json()).then(d=>process.exit(d.revision&&d.token?0:1)).catch(()=>process.exit(1))"
+node -e "fetch('http://127.0.0.1:35480/__editor/content').then(r=>r.json()).then(d=>process.exit(d.revision&&d.token?0:1)).catch(()=>process.exit(1))"
 if not errorlevel 1 (
-  start "" "http://127.0.0.1:35478/editor/"
+  start "" "http://127.0.0.1:35480/editor/"
   exit /b 0
 )
 node editor\server.mjs

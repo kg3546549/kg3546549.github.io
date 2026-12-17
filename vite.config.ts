@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: resolve('index.html'),
           card: resolve('card/index.html'),
+          submission: resolve('p/index.html'),
           ...(!published && { apply: resolve('apply/index.html') }),
         },
       },
@@ -65,6 +66,7 @@ export default defineConfig(({ mode }) => {
     ],
     test: {
       environment: 'jsdom',
+      include: ['src/**/*.test.{ts,tsx,js,jsx}'],
       setupFiles: ['./src/setupTests.ts'],
     },
   };

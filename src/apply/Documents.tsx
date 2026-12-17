@@ -1,9 +1,9 @@
 import content from '../data/content.json';
 import { createContext, useContext, type ReactNode } from 'react';
 import { VideoLink } from '../components/ProjectVideo';
-import { projectGroup, projectSummary } from '../data/projectPresentation';
+import { displayProjects as projects, projectGroup, projectSummary } from '../data/projectPresentation';
 import { portfolioData } from '../data/portfolioData';
-import { robotWebService, ros_slam_navigation, networkPacketAnalyzer } from '../data/projects';
+import { robotWebService, ros_slam_navigation } from '../data/projects';
 import { pageNo, pages, paper, paperTitle, unityTitle } from './content';
 
 const { profile, career } = portfolioData;
@@ -31,7 +31,7 @@ export function Resume({ email }: { email: string }) {
   return (
     <div className="sheet cv">
       <aside className="rail">
-        <img className="portrait" src={'/' + profile.avatar} alt={profile.name} />
+        <img className="portrait" src={content.media.portrait || '/' + profile.avatar} alt={profile.name} />
         <div className="identity">
           <h1>{profile.name}</h1>
           <div>{content.profile.englishName.toUpperCase()}</div>
@@ -166,7 +166,6 @@ function Embedded() {
       ]} foot="에스원　 /　 출입 제어장치 · 인증 단말">
       <Note title={story.notes[0].heading}>{story.notes[0].body}</Note>
       <Note title={story.notes[1].heading}>{story.notes[1].body}</Note>
-      {networkPacketAnalyzer.image && <Figure src={networkPacketAnalyzer.image} label="직접 개발한 통신 분석 도구에서 프로토콜별 패킷을 확인하는 화면" extra="device-tool" />}
       <Note title={story.notes[2].heading}>{story.notes[2].body}</Note>
     </Case>
   );
@@ -183,7 +182,7 @@ function Teleoperation() {
         ['제어 경로', <>React에서 주행 명령 전송<br />NestJS에서 권한 확인<br />rosbridge로 ROS에 전달</>],
         ['소스 코드', <><a href={robotWebService.github}>웹 클라이언트 ↗</a><a href="https://github.com/kg3546549/SSU-Robot-RCS-Server">제어 서버 ↗</a></>],
       ]} foot={<><a href={paper} target="_blank" rel="noreferrer">ICROS 2026　 /　 WP-1 논문 원문 보기 ↗</a><span className="print-citation">제어로봇시스템학회 학술대회 논문집　 /　 2026.07 · 211–212쪽</span></>}>
-      <Figure src={monitoring + 'corridor-scan.jpg'} demo="rcs" label="카메라 영상, LiDAR 스캔과 주행 조작부를 한 화면에 배치한 대시보드" />
+      <Figure src={content.media.rcs || monitoring + 'corridor-scan.jpg'} demo="rcs" label="카메라 영상, LiDAR 스캔과 주행 조작부를 한 화면에 배치한 대시보드" />
       <Note title={story.notes[0].heading}>{story.notes[0].body}</Note>
       <Note title={story.notes[1].heading}>{story.notes[1].body}</Note>
       <div className="reference"><strong>김건 · 이강희　 /　 ICROS 2026</strong><p>{paperTitle}</p></div>
@@ -203,8 +202,8 @@ function Navigation() {
         ['실기 연동', <>Rosmaster X3 Plus<br />LiDAR · Depth Camera</>],
       ]} foot={<a href="https://github.com/kg3546549/virtual-robot-simulator">GitHub　 /　 virtual-robot-simulator ↗</a>}>
       <div className="figures map-pair">
-        <Figure src={ros_slam_navigation.previewImage!} demo="slam" label="RViz에서 확인한 센서와 지도" />
-        <Figure src={monitoring + 'final-map.jpg'} label="관제 화면의 2D 지도" />
+        <Figure src={content.media.slam || ros_slam_navigation.previewImage!} demo="slam" label="RViz에서 확인한 센서와 지도" />
+        <Figure src={content.media.map || monitoring + 'final-map.jpg'} label="관제 화면의 2D 지도" />
       </div>
       <Note title={story.notes[0].heading}>{story.notes[0].body}</Note>
       <Note title={story.notes[1].heading}>{story.notes[1].body}</Note>
@@ -225,8 +224,8 @@ function Unity() {
         ['모델과 통신', <>Unity · URDF<br />RosSharp · rosbridge<br />geometry_msgs/Twist</>],
       ]} foot="그림 출처　 /　 방정혁 · 김건 · 이강희, ICROS 2026, 그림 1–2">
       <div className="figures unity-pair">
-        <Figure src="/apply/research/rossharp-fig-1.jpg" label="URDF 기반 가상 로봇" />
-        <Figure src="/apply/research/rossharp-fig-2.jpg" label="Unity의 관절 조작 화면" />
+        <Figure src={content.media.unity1 || '/apply/research/rossharp-fig-1.jpg'} label="URDF 기반 가상 로봇" />
+        <Figure src={content.media.unity2 || '/apply/research/rossharp-fig-2.jpg'} label="Unity의 관절 조작 화면" />
       </div>
       <Note title={story.notes[0].heading}>{story.notes[0].body}</Note>
       <Note title={story.notes[1].heading}>{story.notes[1].body}</Note>
@@ -270,7 +269,7 @@ function CredentialsPage() {
 }
 
 function CatalogPage() {
-  const { projects } = portfolioData;
+
   return <div className="sheet cv project-catalog">
     <aside className="rail">
       <div className="case-name">개발 분야</div>
